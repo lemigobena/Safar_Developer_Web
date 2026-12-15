@@ -1,7 +1,102 @@
-import type { GatewayHealth } from '../types';
+import type { DiagnosticsOverview, GatewayHealth, SystemRuntimeConfig } from '../types';
+import { ApiClientError, apiRequest } from './client';
 
 export const GATEWAYS: GatewayHealth[] = [
-  { id: 'gw-1', name: 'Mobile Money Adapter (Telebirr / CBE Birr)', mode: 'Simulated Adapter', status: 'Healthy', latencyMs: 42 },
-  { id: 'gw-2', name: 'USSD (*842#) & SMS Gateway (EN / AM / AO)', mode: 'Simulated Adapter', status: 'Healthy', latencyMs: 38 },
-  { id: 'gw-3', name: 'PostgreSQL 18 Primary + Cron Workers', mode: 'Live', status: 'Healthy', latencyMs: 6 },
+  {
+    id: 'telebirr',
+    name: 'Telebirr Mobile Money',
+    provider: 'TELEBIRR',
+    mode: 'simulated',
+    status: 'Healthy',
+    latencyMs: 22,
+    webhookConfigured: true,
+    lastCheckedAt: '2026-12-20T10:00:00.000Z',
+  },
+  {
+    id: 'cbe_birr',
+    name: 'CBE Birr Mobile Money',
+    provider: 'CBE_BIRR',
+    mode: 'simulated',
+    status: 'Healthy',
+    latencyMs: 28,
+    webhookConfigured: true,
+    lastCheckedAt: '2026-12-20T10:00:00.000Z',
+  },
+  {
+    id: 'ussd_sms',
+    name: 'USSD (*842#) & Multilingual SMS',
+    shortcode: '*842#',
+    supportedLanguages: ['EN', 'AM', 'AO'],
+    mode: 'simulated',
+    status: 'Healthy',
+    latencyMs: 14,
+    recentSmsCount: 12,
+    lastCheckedAt: '2026-12-20T10:00:00.000Z',
+  },
+  {
+    id: 'postgres_cron',
+    name: 'PostgreSQL 18 Primary + Seat-Lock Cron',
+    mode: 'live',
+    status: 'Healthy',
+    latencyMs: 6,
+    lastCheckedAt: '2026-12-20T10:00:00.000Z',
+  },
 ];
+
+export const DEFAULT_CONFIG: SystemRuntimeConfig = {
+  seatLockTtlMinutes: 10,
+  seatLockSweepIntervalSeconds: 30,
+  authMaxFailedAttempts: 5,
+  authLockoutMinutes: 15,
+  ussdShortcode: '*842#',
+  maintenanceMode: false,
+  readOnlyOperationalAccess: true,
+  updatedAt: '2026-12-20T10:00:00.000Z',
+  updatedBy: null,
+};
+
+export const FALLBACK_DIAGNOSTICS: DiagnosticsOverview = {
+  serviceStatus: 'Healthy',
+  uptimeSeconds: 14820,
+  config: DEFAULT_CONFIG,
+  gateways: GATEWAYS,
+  roleCounts: {
+    DEVELOPER: 1,
+    FEDERAL_MANAGER: 1,
+    REGIONAL_MANAGER: 4,
+    STATION_MANAGER: 6,
+    STATION_OPERATOR: 14,
+    DRIVER: 42,
+    PASSENGER: 318,
+  },
+  activeSeatLocks: 7,
+  regionsCount: 4,
+  apiMetrics: {
+    uptimeSeconds: 14820,
+    totalRequests: 4280,
+    totalErrors: 14,
+    endpoints: [
+      { routeGroup: '/api/passengers', requestCount: 1840, errorCount: 4, avgLatencyMs: 24.5, maxLatencyMs: 88.2, lastStatus: 200 },
+      { routeGroup: '/api/reservations', requestCount: 910, errorCount: 6, avgLatencyMs: 31.2, maxLatencyMs: 112.0, lastStatus: 201 },
+      { routeGroup: '/api/payments', requestCount: 620, errorCount: 2, avgLatencyMs: 42.8, maxLatencyMs: 145.3, lastStatus: 200 },
+      { routeGroup: '/api/ussd', requestCount: 510, errorCount: 1, avgLatencyMs: 18.4, maxLatencyMs: 54.0, lastStatus: 200 },
+      { routeGroup: '/api/developers', requestCount: 240, errorCount: 1, avgLatencyMs: 14.1, maxLatencyMs: 39.6, lastStatus: 200 },
+      { routeGroup: '/api/audit', requestCount: 160, errorCount: 0, avgLatencyMs: 16.9, maxLatencyMs: 44.2, lastStatus: 200 },
+    ],
+  },
+};
+
+export async function fetchDiagnosticsOverview(): Promise<{
+  overview: DiagnosticsOverview;
+  isFallback: boolean;
+}> {
+  try {
+    const { data } = await apiRequest<DiagnosticsOverview>('/developers/diagnostics');
+    return { overview: data, isFallback: false };
+  } catch (err) {
+    if (err instanceof ApiClientError && (err.isNetworkError || err.status === 0)) {
+      return { overview: FALLBACK_DIAGNOSTICS, isFallback: true };
+    }
+    return { overview: FALLBACK_DIAGNOSTICS, isFallback: true };
+  }
+}

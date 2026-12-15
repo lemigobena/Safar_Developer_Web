@@ -17,7 +17,17 @@ export function UsersRbacPage({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    onAdd({ name, email, role, scope });
+    onAdd({
+      name,
+      email,
+      phone: '+251911000000',
+      role,
+      scope,
+      regionId: null,
+      isActive: true,
+      preferredLang: 'EN',
+      createdAt: new Date().toISOString(),
+    });
     setName(''); setEmail(''); setScope('');
   };
 
