@@ -100,3 +100,25 @@ export async function fetchDiagnosticsOverview(): Promise<{
     return { overview: FALLBACK_DIAGNOSTICS, isFallback: true };
   }
 }
+
+export async function fetchGatewayHealth(simulateTimeout = false): Promise<{
+  gateways: GatewayHealth[];
+  isFallback: boolean;
+}> {
+  try {
+    const qs = simulateTimeout ? '?simulateTimeout=true' : '';
+    const { data } = await apiRequest<{ gateways: GatewayHealth[] }>(
+      `/developers/gateways${qs}`,
+    );
+    return { gateways: data.gateways, isFallback: false };
+  } catch {
+    const fallback = simulateTimeout
+      ? GATEWAYS.map((g) =>
+          g.id === 'telebirr' || g.id === 'cbe_birr'
+            ? { ...g, status: 'Degraded' as const, latencyMs: 5000 }
+            : g,
+        )
+      : GATEWAYS;
+    return { gateways: fallback, isFallback: true };
+  }
+}
