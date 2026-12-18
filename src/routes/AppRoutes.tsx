@@ -8,7 +8,14 @@ import {
   type DeveloperAuthSession,
 } from '../api/auth.api';
 import { ApiClientError } from '../api/client';
-import { INITIAL_MANAGERS } from '../api/users.api';
+import {
+  FALLBACK_REGIONS,
+  fetchManagedAccounts,
+  INITIAL_MANAGERS,
+  provisionManagedAccount,
+  toggleManagedAccountStatus,
+  type ProvisionManagerPayload,
+} from '../api/users.api';
 import { ProtectedRoute } from '../components/ProtectedRoute';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { AuditLogsPage } from '../pages/AuditLogsPage';
@@ -17,7 +24,12 @@ import { GatewayStatusPage } from '../pages/GatewayStatusPage';
 import { LoginPage } from '../pages/LoginPage';
 import { SystemConfigPage } from '../pages/SystemConfigPage';
 import { UsersRbacPage } from '../pages/UsersRbacPage';
-import type { Language, TopLevelManager } from '../types';
+import type {
+  Language,
+  ManagedAccountRole,
+  RegionOption,
+  TopLevelManager,
+} from '../types';
 
 export function AppRoutes() {
   const [session, setSession] = useState<DeveloperAuthSession | null>(() =>
@@ -28,14 +40,33 @@ export function AppRoutes() {
   );
   const [authError, setAuthError] = useState<string | null>(null);
   const [managers, setManagers] = useState<TopLevelManager[]>(INITIAL_MANAGERS);
+  const [regions, setRegions] = useState<RegionOption[]>(FALLBACK_REGIONS);
 
   useEffect(() => {
+    let cancelled = false;
     void fetchDeveloperProfile().then((next) => {
-      if (next) {
+      if (!cancelled && next) {
         setSession(next);
       }
     });
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  useEffect(() => {
+    if (!session) return;
+    let cancelled = false;
+    void fetchManagedAccounts().then((data) => {
+      if (!cancelled) {
+        setManagers(data.accounts);
+        setRegions(data.regions);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [session]);
 
   const handleLogin = async (email: string, password: string) => {
     setAuthError(null);
@@ -55,6 +86,24 @@ export function AppRoutes() {
     logoutDeveloper();
     setSession(null);
     setAuthError(null);
+  };
+
+  const handleProvision = async (payload: ProvisionManagerPayload) => {
+    const created = await provisionManagedAccount(payload, regions);
+    setManagers((prev) => [created, ...prev]);
+  };
+
+  const handleToggleStatus = async (
+    id: string,
+    role: ManagedAccountRole,
+    nextActive: boolean,
+  ) => {
+    const updated = await toggleManagedAccountStatus(id, role, nextActive);
+    setManagers((prev) =>
+      prev.map((m) =>
+        m.id === updated.id ? { ...m, isActive: updated.isActive } : m,
+      ),
+    );
   };
 
   return (
@@ -94,21 +143,15 @@ export function AppRoutes() {
             path="users"
             element={
               <UsersRbacPage
+                lang={lang}
                 managers={managers}
-                onAdd={(m) =>
-                  setManagers((p) => [
-                    {
-                      ...m,
-                      id: `mgr-${Date.now()}`,
-                    },
-                    ...p,
-                  ])
-                }
-                onDelete={(id) => setManagers((p) => p.filter((m) => m.id !== id))}
+                regions={regions}
+                onProvision={handleProvision}
+                onToggleStatus={handleToggleStatus}
               />
             }
           />
-          <Route path="gateways" element={<GatewayStatusPage />} />
+          <Route path="gateways" element={<GatewayStatusPage lang={lang} />} />
           <Route path="audit" element={<AuditLogsPage />} />
           <Route path="config" element={<SystemConfigPage />} />
         </Route>
