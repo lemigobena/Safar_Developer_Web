@@ -49,12 +49,28 @@ export function UsersRbacPage({
   const [regionId, setRegionId] = useState(regions[0]?.id ?? '');
   const [preferredLang, setPreferredLang] = useState<Language>('EN');
   const [error, setError] = useState<string | null>(null);
+  const [toggleError, setToggleError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const visibleManagers =
     roleFilter === 'ALL'
       ? managers
       : managers.filter((m) => m.role === roleFilter);
+
+  const handleToggle = async (
+    id: string,
+    targetRole: ManagedAccountRole,
+    nextActive: boolean,
+  ) => {
+    setToggleError(null);
+    try {
+      await onToggleStatus(id, targetRole, nextActive);
+    } catch (err) {
+      setToggleError(
+        err instanceof Error ? err.message : 'Unable to update account status',
+      );
+    }
+  };
 
   const openModal = () => {
     setError(null);
@@ -120,6 +136,11 @@ export function UsersRbacPage({
         className="table-wrapper"
         style={{ marginBottom: 20 }}
       >
+        {toggleError && (
+          <div className="alert-banner alert-error" role="alert" style={{ margin: 12 }}>
+            <span>{toggleError}</span>
+          </div>
+        )}
         <table>
           <caption
             id="mgr-cap"
@@ -164,7 +185,7 @@ export function UsersRbacPage({
                   <button
                     type="button"
                     className={m.isActive ? 'btn btn-danger' : 'btn btn-outline'}
-                    onClick={() => void onToggleStatus(m.id, m.role, !m.isActive)}
+                    onClick={() => void handleToggle(m.id, m.role, !m.isActive)}
                   >
                     {m.isActive ? t.accounts.suspend : t.accounts.activate}
                   </button>
