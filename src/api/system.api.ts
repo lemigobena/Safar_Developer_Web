@@ -122,3 +122,46 @@ export async function fetchGatewayHealth(simulateTimeout = false): Promise<{
     return { gateways: fallback, isFallback: true };
   }
 }
+
+export async function fetchSystemConfig(): Promise<{
+  config: SystemRuntimeConfig;
+  isFallback: boolean;
+}> {
+  try {
+    const { data } = await apiRequest<SystemRuntimeConfig>('/developers/config');
+    return { config: data, isFallback: false };
+  } catch {
+    return { config: DEFAULT_CONFIG, isFallback: true };
+  }
+}
+
+export async function updateSystemConfig(
+  patch: Partial<
+    Pick<
+      SystemRuntimeConfig,
+      | 'seatLockTtlMinutes'
+      | 'seatLockSweepIntervalSeconds'
+      | 'authMaxFailedAttempts'
+      | 'authLockoutMinutes'
+      | 'ussdShortcode'
+      | 'maintenanceMode'
+    >
+  >,
+): Promise<SystemRuntimeConfig> {
+  try {
+    const { data } = await apiRequest<SystemRuntimeConfig>('/developers/config', {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    });
+    return data;
+  } catch (err) {
+    if (err instanceof ApiClientError && !err.isNetworkError && err.status !== 0) {
+      throw err;
+    }
+    return {
+      ...DEFAULT_CONFIG,
+      ...patch,
+      updatedAt: new Date().toISOString(),
+    };
+  }
+}

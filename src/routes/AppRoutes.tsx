@@ -152,8 +152,8 @@ export function AppRoutes() {
             }
           />
           <Route path="gateways" element={<GatewayStatusPage lang={lang} />} />
-          <Route path="audit" element={<AuditLogsPage />} />
-          <Route path="config" element={<SystemConfigPage />} />
+          <Route path="audit" element={<AuditLogsPage lang={lang} />} />
+          <Route path="config" element={<SystemConfigPage lang={lang} />} />
         </Route>
       </Routes>
     </BrowserRouter>
