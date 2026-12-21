@@ -16,6 +16,7 @@ export interface DeveloperTranslations {
     accounts: string;
     gateways: string;
     audit: string;
+    workbench: string;
     config: string;
   };
   dashboard: {
@@ -27,6 +28,7 @@ export interface DeveloperTranslations {
     activeGateways: string;
     activeSeatLocks: string;
     roleDistributionTitle: string;
+    runtimeTitle: string;
     latencyTableTitle: string;
     routeGroup: string;
     requests: string;
@@ -35,6 +37,7 @@ export interface DeveloperTranslations {
     maxLatency: string;
     lastStatus: string;
     topAccountsTitle: string;
+    runSweepQuick: string;
   };
   gateways: {
     title: string;
@@ -50,6 +53,7 @@ export interface DeveloperTranslations {
     title: string;
     subtitle: string;
     provisionBtn: string;
+    searchPlaceholder: string;
     modalTitle: string;
     cancel: string;
     createBtn: string;
@@ -63,6 +67,7 @@ export interface DeveloperTranslations {
     action: string;
     activate: string;
     suspend: string;
+    unlock: string;
     rbacTitle: string;
   };
   audit: {
@@ -73,11 +78,26 @@ export interface DeveloperTranslations {
     filterEntity: string;
     allRoles: string;
     applyFilters: string;
+    exportCsv: string;
+    exportJson: string;
     loadMore: string;
     inspect: string;
     drawerTitle: string;
     close: string;
     noEvents: string;
+  };
+  workbench: {
+    title: string;
+    subtitle: string;
+    sweepCardTitle: string;
+    sweepButton: string;
+    ussdTitle: string;
+    ussdSend: string;
+    ussdReset: string;
+    smsTitle: string;
+    smsRefresh: string;
+    webhookTitle: string;
+    webhookVerifyBtn: string;
   };
   config: {
     title: string;
@@ -112,17 +132,19 @@ export const TRANSLATIONS: Record<Language, DeveloperTranslations> = {
       accounts: 'Federal & Regional Accounts',
       gateways: 'Gateway Adapters',
       audit: 'Audit Stream (RO)',
+      workbench: 'Dev Workbench',
       config: 'System Config',
     },
     dashboard: {
       title: 'System Diagnostics',
-      subtitle: 'Read-only endpoint health, 7-role account distribution & adapter status',
+      subtitle: 'Read-only endpoint health, runtime telemetry, 7-role distribution & adapters',
       refresh: 'Refresh Metrics',
       apiStatus: 'Service Status',
       seatLockCron: 'Seat-Lock Cron',
       activeGateways: 'Healthy Gateways',
       activeSeatLocks: 'Active Seat Locks',
       roleDistributionTitle: '7-Role Account Distribution',
+      runtimeTitle: 'Runtime & Database Telemetry',
       latencyTableTitle: 'API Endpoint Latency',
       routeGroup: 'Route Group',
       requests: 'Requests',
@@ -131,6 +153,7 @@ export const TRANSLATIONS: Record<Language, DeveloperTranslations> = {
       maxLatency: 'Max (ms)',
       lastStatus: 'Last HTTP',
       topAccountsTitle: 'Top Provisioned Accounts',
+      runSweepQuick: 'Run Seat-Lock Sweep',
     },
     gateways: {
       title: 'External Gateway Adapters',
@@ -144,8 +167,9 @@ export const TRANSLATIONS: Record<Language, DeveloperTranslations> = {
     },
     accounts: {
       title: 'Federal & Regional Manager Accounts',
-      subtitle: 'Provision Ministry and Regional managers and toggle active access',
+      subtitle: 'Provision Ministry and Regional managers, toggle status, and clear lockouts',
       provisionBtn: '+ Provision Account',
+      searchPlaceholder: 'Search by name, email, phone, or scope...',
       modalTitle: 'Provision Top-Tier Account',
       cancel: 'Cancel',
       createBtn: 'Provision Account',
@@ -159,21 +183,37 @@ export const TRANSLATIONS: Record<Language, DeveloperTranslations> = {
       action: 'Action',
       activate: 'Activate',
       suspend: 'Suspend',
+      unlock: 'Unlock',
       rbacTitle: '7-Role RBAC Guard Summary',
     },
     audit: {
       title: 'Audit Stream (Read-Only)',
-      subtitle: 'Append-only operational log inspection with cursor pagination',
+      subtitle: 'Append-only operational log inspection with cursor pagination & exports',
       filterAction: 'Action contains...',
       filterRole: 'Actor Role',
       filterEntity: 'Entity type...',
       allRoles: 'All Roles',
       applyFilters: 'Apply Filters',
+      exportCsv: 'Export CSV',
+      exportJson: 'Export JSON',
       loadMore: 'Load Older Events',
       inspect: 'Inspect Diff',
       drawerTitle: 'Audit Event Details',
       close: 'Close',
       noEvents: 'No audit events match the active filters.',
+    },
+    workbench: {
+      title: 'Developer Operations Workbench',
+      subtitle: 'Run background jobs, simulate *842# USSD flows, inspect SMS & test HMAC webhooks',
+      sweepCardTitle: 'Seat-Lock Expiry Job Runner',
+      sweepButton: 'Run Sweep Now',
+      ussdTitle: '*842# Interactive USSD Simulator',
+      ussdSend: 'Send Input',
+      ussdReset: 'New Session',
+      smsTitle: 'Simulated SMS Outbox (EN / AM / AO)',
+      smsRefresh: 'Refresh Outbox',
+      webhookTitle: 'Mobile Money HMAC-SHA256 Verifier',
+      webhookVerifyBtn: 'Compute & Verify Signature',
     },
     config: {
       title: 'System Configuration',
@@ -206,17 +246,19 @@ export const TRANSLATIONS: Record<Language, DeveloperTranslations> = {
       accounts: 'የፌዴራል እና ክልል መለያዎች',
       gateways: 'የጌትዌይ አዳፕተሮች',
       audit: 'የኦዲት መዝገብ (RO)',
+      workbench: 'የገንቢ መገልገያዎች',
       config: 'የስርዓት ቅንብር',
     },
     dashboard: {
       title: 'የስርዓት ምርመራ',
-      subtitle: 'የኤፒአይ ጤና፣ የ7-ሚና መለያዎች እና የአዳፕተር ሁኔታ',
+      subtitle: 'የኤፒአይ ጤና፣ የስርዓት ቴሌሜትሪ፣ የ7-ሚና መለያዎች እና አዳፕተሮች',
       refresh: 'መረጃ አድስ',
       apiStatus: 'የአገልግሎት ሁኔታ',
       seatLockCron: 'የመቀመጫ መቆለፊያ ክሮን',
       activeGateways: 'ጤናማ ጌትዌዮች',
       activeSeatLocks: 'ንቁ መቀመጫ መቆለፊያዎች',
       roleDistributionTitle: 'የ7-ሚና መለያ ስርጭት',
+      runtimeTitle: 'የስርዓት እና ዳታቤዝ ቴሌሜትሪ',
       latencyTableTitle: 'የኤፒአይ ምላሽ ፍጥነት',
       routeGroup: 'የመስመር ቡድን',
       requests: 'ጥያቄዎች',
@@ -225,6 +267,7 @@ export const TRANSLATIONS: Record<Language, DeveloperTranslations> = {
       maxLatency: 'ከፍተኛ (ms)',
       lastStatus: 'HTTP ሁኔታ',
       topAccountsTitle: 'ዋና ዋና መለያዎች',
+      runSweepQuick: 'የመቀመጫ ጽዳት አስኪድ',
     },
     gateways: {
       title: 'ውጫዊ ጌትዌይ አዳፕተሮች',
@@ -238,8 +281,9 @@ export const TRANSLATIONS: Record<Language, DeveloperTranslations> = {
     },
     accounts: {
       title: 'የፌዴራል እና ክልል ኃላፊ መለያዎች',
-      subtitle: 'የሚኒስቴር እና የክልል መለያዎችን ይፍጠሩ እና ሁኔታ ይቀይሩ',
+      subtitle: 'የሚኒስቴር እና የክልል መለያዎችን ይፍጠሩ፣ ሁኔታ ይቀይሩ እና እገዳ ይክፈቱ',
       provisionBtn: '+ መለያ ፍጠር',
+      searchPlaceholder: 'በስም፣ ኢሜይል፣ ስልክ ወይም ክልል ፈልግ...',
       modalTitle: 'አዲስ ከፍተኛ መለያ ፍጠር',
       cancel: 'ሰርዝ',
       createBtn: 'መለያ ፍጠር',
@@ -253,21 +297,37 @@ export const TRANSLATIONS: Record<Language, DeveloperTranslations> = {
       action: 'እርምጃ',
       activate: 'አንቃ',
       suspend: 'አግድ',
+      unlock: 'ክፈት',
       rbacTitle: 'የ7-ሚና RBAC ፍቃድ ማጠቃለያ',
     },
     audit: {
       title: 'የኦዲት መዝገብ (ንባብ-ብቻ)',
-      subtitle: 'የማይሻር የእንቅስቃሴ መዝገብ ፍተሻ',
+      subtitle: 'የማይሻር የእንቅስቃሴ መዝገብ ፍተሻ እና ወደ ውጭ መላክ',
       filterAction: 'ድርጊት ፈልግ...',
       filterRole: 'የተጠቃሚ ሚና',
       filterEntity: 'የመዝገብ አይነት...',
       allRoles: 'ሁሉም ሚናዎች',
       applyFilters: 'አጣራ',
+      exportCsv: 'CSV አውርድ',
+      exportJson: 'JSON አውርድ',
       loadMore: 'ቀደም ያሉ መዝገቦችን ጫን',
       inspect: 'ዝርዝር እይ',
       drawerTitle: 'የኦዲት መዝገብ ዝርዝር',
       close: 'ዝጋ',
       noEvents: 'ከማጣሪያው ጋር የሚዛመድ መዝገብ የለም።',
+    },
+    workbench: {
+      title: 'የገንቢ የስራ መድረክ',
+      subtitle: 'ክሮን ስራዎችን ያስኪዱ፣ *842# USSD ይሞክሩ፣ SMS ይመልከቱ እና Webhook HMAC ያረጋግጡ',
+      sweepCardTitle: 'የመቀመጫ መቆለፊያ ማጽጃ',
+      sweepButton: 'አሁን አጽዳ',
+      ussdTitle: '*842# የUSSD መሞከሪያ',
+      ussdSend: 'ላክ',
+      ussdReset: 'አዲስ ክፍለ ጊዜ',
+      smsTitle: 'የተላኩ የSMS መልእክቶች (EN / AM / AO)',
+      smsRefresh: 'አድስ',
+      webhookTitle: 'የሞባይል ገንዘብ HMAC-SHA256 ማረጋገጫ',
+      webhookVerifyBtn: 'ፊርማ አረጋግጥ',
     },
     config: {
       title: 'የስርዓት ቅንብር',
@@ -300,17 +360,19 @@ export const TRANSLATIONS: Record<Language, DeveloperTranslations> = {
       accounts: 'Herrega Federaalaa & Naannoo',
       gateways: 'Adaptoota Gateway',
       audit: 'Galmee Audit (RO)',
+      workbench: 'Meeshaalee Developer',
       config: 'Qindaa’ina Sirnaa',
     },
     dashboard: {
       title: 'Qorannoo Sirnaa',
-      subtitle: 'Fayyummaa API, raabsa gahee 7 fi haala adaptootaa',
+      subtitle: 'Fayyummaa API, telemeetirii sirnaa, raabsa gahee 7 fi adaptootaa',
       refresh: 'Haaromsuu',
       apiStatus: 'Haala Tajaajilaa',
       seatLockCron: 'Cron Cufa Teessoo',
       activeGateways: 'Gateway Fayyaa',
       activeSeatLocks: 'Teessoo Cufaman',
       roleDistributionTitle: 'Raabsa Herrega Gahee 7',
+      runtimeTitle: 'Telemeetirii Runtime & Kuusdeetaa',
       latencyTableTitle: 'Saffisa Deebii API',
       routeGroup: 'Garee Daandii',
       requests: 'Gaaffilee',
@@ -319,6 +381,7 @@ export const TRANSLATIONS: Record<Language, DeveloperTranslations> = {
       maxLatency: 'Olaanaa (ms)',
       lastStatus: 'HTTP Dhumaa',
       topAccountsTitle: 'Herregota Ijoo',
+      runSweepQuick: 'Qulqulleessaa Teessoo Raawwadhu',
     },
     gateways: {
       title: 'Adaptoota Gateway Alaa',
@@ -332,8 +395,9 @@ export const TRANSLATIONS: Record<Language, DeveloperTranslations> = {
     },
     accounts: {
       title: 'Herrega Hogganaa Federaalaa & Naannoo',
-      subtitle: 'Herrega Ministeeraa fi Naannoo uumi, akkasumas haala jijjiiri',
+      subtitle: 'Herrega uumi, haala jijjiiri, akkasumas cufa seensaa bani',
       provisionBtn: '+ Herrega Uumi',
+      searchPlaceholder: 'Maqaa, imeelii, bilbila ykn naannoon barbaadi...',
       modalTitle: 'Herrega Olaanaa Haaraa Uumi',
       cancel: 'Haqi',
       createBtn: 'Herrega Uumi',
@@ -347,21 +411,37 @@ export const TRANSLATIONS: Record<Language, DeveloperTranslations> = {
       action: 'Gochoota',
       activate: 'Kakaasi',
       suspend: 'Dhorki',
+      unlock: 'Bani',
       rbacTitle: 'Cuunfaa Eeyyama RBAC Gahee 7',
     },
     audit: {
       title: 'Galmee Audit (Dubbisuu Qofa)',
-      subtitle: 'To’annoo galmee sochii hin jijjiiramne',
+      subtitle: 'To’annoo galmee sochii hin jijjiiramne fi ergii CSV/JSON',
       filterAction: 'Gochoota barbaadi...',
       filterRole: 'Gahee Raawwataa',
       filterEntity: 'Gosa galmee...',
       allRoles: 'Gahee Hunda',
       applyFilters: 'Calaqqisiisi',
+      exportCsv: 'CSV Buusi',
+      exportJson: 'JSON Buusi',
       loadMore: 'Kan duraa fe’i',
       inspect: 'Bal’ina Ilaali',
       drawerTitle: 'Bal’ina Taatee Audit',
       close: 'Cufi',
       noEvents: 'Taateen audit ulaagaa kana guutu hin jiru.',
+    },
+    workbench: {
+      title: 'Meeshaalee Hojii Developer',
+      subtitle: 'Hojii duubaa raawwadhu, USSD *842# yaali, SMS ilaali & Webhook HMAC mirkaneessi',
+      sweepCardTitle: 'Qulqulleessaa Yeroo Cufa Teessoo',
+      sweepButton: 'Amma Qulqulleessi',
+      ussdTitle: 'Yaalii USSD *842#',
+      ussdSend: 'Ergi',
+      ussdReset: 'Haaraa Jalqabi',
+      smsTitle: 'Ergaa SMS Fakkeessaa (EN / AM / AO)',
+      smsRefresh: 'Haaromsuu',
+      webhookTitle: 'Mirkaneessaa HMAC-SHA256 Webhook',
+      webhookVerifyBtn: 'Mallattoo Mirkaneessi',
     },
     config: {
       title: 'Qindaa’ina Sirnaa',
