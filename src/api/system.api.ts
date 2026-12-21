@@ -1,4 +1,13 @@
-import type { DiagnosticsOverview, GatewayHealth, SystemRuntimeConfig } from '../types';
+import type {
+  DiagnosticsOverview,
+  GatewayHealth,
+  RuntimeTelemetry,
+  SeatLockSweepResult,
+  SimulatedSmsItem,
+  SystemRuntimeConfig,
+  UssdSimResponse,
+  WebhookVerifyResult,
+} from '../types';
 import { ApiClientError, apiRequest } from './client';
 
 export const GATEWAYS: GatewayHealth[] = [
@@ -86,6 +95,19 @@ export const FALLBACK_DIAGNOSTICS: DiagnosticsOverview = {
   },
 };
 
+export const FALLBACK_RUNTIME: RuntimeTelemetry = {
+  nodeVersion: 'v22.x',
+  platform: 'linux',
+  environment: 'development',
+  uptimeSeconds: 14820,
+  memory: { rssMb: 94.2, heapUsedMb: 42.6, heapTotalMb: 68.0 },
+  database: { status: 'Healthy', latencyMs: 6 },
+  auditLogCount: 34,
+  activeSeatLocks: 0,
+  rateLimitPolicy: { apiRequestsPerMinute: 120, authRequestsPer15Minutes: 20 },
+  corsOrigin: '*',
+};
+
 export async function fetchDiagnosticsOverview(): Promise<{
   overview: DiagnosticsOverview;
   isFallback: boolean;
@@ -98,6 +120,18 @@ export async function fetchDiagnosticsOverview(): Promise<{
       return { overview: FALLBACK_DIAGNOSTICS, isFallback: true };
     }
     return { overview: FALLBACK_DIAGNOSTICS, isFallback: true };
+  }
+}
+
+export async function fetchRuntimeTelemetry(): Promise<{
+  telemetry: RuntimeTelemetry;
+  isFallback: boolean;
+}> {
+  try {
+    const { data } = await apiRequest<RuntimeTelemetry>('/developers/runtime');
+    return { telemetry: data, isFallback: false };
+  } catch {
+    return { telemetry: FALLBACK_RUNTIME, isFallback: true };
   }
 }
 
@@ -164,4 +198,57 @@ export async function updateSystemConfig(
       updatedAt: new Date().toISOString(),
     };
   }
+}
+
+export async function triggerSeatLockSweep(): Promise<SeatLockSweepResult> {
+  try {
+    const { data } = await apiRequest<SeatLockSweepResult>(
+      '/developers/jobs/seat-lock-sweep',
+      { method: 'POST' },
+    );
+    return data;
+  } catch (err) {
+    if (err instanceof ApiClientError && !err.isNetworkError && err.status !== 0) {
+      throw err;
+    }
+    return { expiredCount: 0, expiredIds: [], executedAt: new Date().toISOString() };
+  }
+}
+
+export async function fetchSmsOutbox(): Promise<SimulatedSmsItem[]> {
+  try {
+    const { data } = await apiRequest<{ messages: SimulatedSmsItem[] }>(
+      '/developers/sms-outbox',
+    );
+    return data.messages;
+  } catch {
+    return [];
+  }
+}
+
+export async function simulateUssdSession(payload: {
+  sessionId: string;
+  phoneNumber: string;
+  text: string;
+}): Promise<UssdSimResponse> {
+  const { data } = await apiRequest<UssdSimResponse>('/developers/ussd/simulate', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  return data;
+}
+
+export async function verifyGatewayWebhook(payload: {
+  provider: 'TELEBIRR' | 'CBE_BIRR';
+  rawPayload: string;
+  signature?: string;
+}): Promise<WebhookVerifyResult> {
+  const { data } = await apiRequest<WebhookVerifyResult>(
+    '/developers/gateways/verify-webhook',
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    },
+  );
+  return data;
 }
