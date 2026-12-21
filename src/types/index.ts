@@ -21,6 +21,8 @@ export interface TopLevelManager {
   scope: string;
   regionId: string | null;
   isActive: boolean;
+  failedAttempts?: number;
+  lockedUntil?: string | null;
   preferredLang: Language;
   createdAt: string;
 }
@@ -88,6 +90,63 @@ export interface DiagnosticsOverview {
     totalErrors: number;
     endpoints: EndpointMetricSummary[];
   };
+}
+
+export interface RuntimeTelemetry {
+  nodeVersion: string;
+  platform: string;
+  environment: string;
+  uptimeSeconds: number;
+  memory: {
+    rssMb: number;
+    heapUsedMb: number;
+    heapTotalMb: number;
+  };
+  database: {
+    status: 'Healthy' | 'Degraded';
+    latencyMs: number;
+  };
+  auditLogCount: number;
+  activeSeatLocks: number;
+  rateLimitPolicy: {
+    apiRequestsPerMinute: number;
+    authRequestsPer15Minutes: number;
+  };
+  corsOrigin: string;
+}
+
+export interface SeatLockSweepResult {
+  expiredCount: number;
+  expiredIds: string[];
+  executedAt: string;
+}
+
+export interface SimulatedSmsItem {
+  providerMessageId: string;
+  to: string;
+  lang: Language;
+  message: string;
+  delivered: true;
+  mode: 'simulated';
+  sentAt: string;
+}
+
+export interface UssdSimResponse {
+  sessionId: string;
+  type: 'CON' | 'END';
+  message: string;
+  response: string;
+  lang?: Language;
+  bookingCode?: string;
+}
+
+export interface WebhookVerifyResult {
+  provider: 'TELEBIRR' | 'CBE_BIRR';
+  signatureValid: boolean;
+  expectedSignature: string;
+  payloadValid: boolean;
+  normalized: Record<string, unknown> | null;
+  issues: string[];
 }
 
 export interface AuditLogEntry {

@@ -139,3 +139,26 @@ export async function toggleManagedAccountStatus(
     return { id, role, isActive };
   }
 }
+
+export async function unlockManagedAccount(
+  id: string,
+  role: ManagedAccountRole,
+): Promise<{ id: string; role: ManagedAccountRole; failedAttempts: number; lockedUntil: null }> {
+  try {
+    const { data } = await apiRequest<{
+      id: string;
+      role: ManagedAccountRole;
+      failedAttempts: number;
+      lockedUntil: null;
+    }>(`/developers/accounts/${id}/unlock`, {
+      method: 'POST',
+      body: JSON.stringify({ role }),
+    });
+    return data;
+  } catch (err) {
+    if (err instanceof ApiClientError && !err.isNetworkError && err.status !== 0) {
+      throw err;
+    }
+    return { id, role, failedAttempts: 0, lockedUntil: null };
+  }
+}

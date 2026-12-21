@@ -14,6 +14,30 @@ const ROLE_OPTIONS = [
   'SYSTEM',
 ];
 
+function getActionBadgeClass(action: string): string {
+  const upper = action.toUpperCase();
+  if (upper.includes('FAILED') || upper.includes('LOCKED') || upper.includes('FLAG')) {
+    return 'badge-flagged';
+  }
+  if (upper.includes('PROVISIONED') || upper.includes('APPROVED') || upper.includes('PAID')) {
+    return 'badge-approved';
+  }
+  if (upper.includes('UPDATED') || upper.includes('UNLOCK') || upper.includes('SWEEP')) {
+    return 'badge-locked';
+  }
+  return 'badge-boarding';
+}
+
+function downloadBlob(filename: string, mime: string, content: string): void {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 export function AuditLogsPage({ lang }: { lang: Language }) {
   const t = TRANSLATIONS[lang];
   const drawerRef = useRef<HTMLDialogElement>(null);
@@ -80,6 +104,29 @@ export function AuditLogsPage({ lang }: { lang: Language }) {
     }
   };
 
+  const handleExportJson = () => {
+    downloadBlob(
+      `safar-audit-stream-${new Date().toISOString().slice(0, 10)}.json`,
+      'application/json',
+      JSON.stringify(items, null, 2),
+    );
+  };
+
+  const handleExportCsv = () => {
+    const header = ['id', 'action', 'entityType', 'entityId', 'actorRole', 'actorId', 'channel', 'createdAt'];
+    const escapeCell = (val: string) => `"${val.replace(/"/g, '""')}"`;
+    const rows = items.map((e) =>
+      [e.id, e.action, e.entityType, e.entityId, e.actorRole, e.actorId, e.channel, e.createdAt]
+        .map(escapeCell)
+        .join(','),
+    );
+    downloadBlob(
+      `safar-audit-stream-${new Date().toISOString().slice(0, 10)}.csv`,
+      'text/csv;charset=utf-8',
+      [header.join(','), ...rows].join('\n'),
+    );
+  };
+
   const openDrawer = (entry: AuditLogEntry) => {
     setSelectedEntry(entry);
     drawerRef.current?.showModal();
@@ -91,6 +138,24 @@ export function AuditLogsPage({ lang }: { lang: Language }) {
         <div>
           <h1 className="page-title">{t.audit.title}</h1>
           <p className="page-subtitle">{t.audit.subtitle}</p>
+        </div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn btn-outline"
+            disabled={items.length === 0}
+            onClick={handleExportCsv}
+          >
+            {t.audit.exportCsv}
+          </button>
+          <button
+            type="button"
+            className="btn btn-outline"
+            disabled={items.length === 0}
+            onClick={handleExportJson}
+          >
+            {t.audit.exportJson}
+          </button>
         </div>
       </div>
 
@@ -181,7 +246,11 @@ export function AuditLogsPage({ lang }: { lang: Language }) {
               items.map((e) => (
                 <tr key={e.id}>
                   <td className="mono">#{e.id}</td>
-                  <td className="mono">{e.action}</td>
+                  <td>
+                    <span className={`badge ${getActionBadgeClass(e.action)} mono`}>
+                      {e.action}
+                    </span>
+                  </td>
                   <td>
                     <strong>{e.entityType}</strong>
                     <div className="mono" style={{ fontSize: '0.75rem', color: '#64748B' }}>
@@ -196,7 +265,7 @@ export function AuditLogsPage({ lang }: { lang: Language }) {
                   <td>
                     <button
                       type="button"
-                      className="btn btn-outline"
+                      className="btn btn-outline btn-sm"
                       onClick={() => openDrawer(e)}
                     >
                       {t.audit.inspect}

@@ -14,6 +14,7 @@ import {
   INITIAL_MANAGERS,
   provisionManagedAccount,
   toggleManagedAccountStatus,
+  unlockManagedAccount,
   type ProvisionManagerPayload,
 } from '../api/users.api';
 import { ProtectedRoute } from '../components/ProtectedRoute';
@@ -24,6 +25,7 @@ import { GatewayStatusPage } from '../pages/GatewayStatusPage';
 import { LoginPage } from '../pages/LoginPage';
 import { SystemConfigPage } from '../pages/SystemConfigPage';
 import { UsersRbacPage } from '../pages/UsersRbacPage';
+import { WorkbenchPage } from '../pages/WorkbenchPage';
 import type {
   Language,
   ManagedAccountRole,
@@ -106,6 +108,17 @@ export function AppRoutes() {
     );
   };
 
+  const handleUnlock = async (id: string, role: ManagedAccountRole) => {
+    const unlocked = await unlockManagedAccount(id, role);
+    setManagers((prev) =>
+      prev.map((m) =>
+        m.id === unlocked.id
+          ? { ...m, failedAttempts: 0, lockedUntil: null }
+          : m,
+      ),
+    );
+  };
+
   return (
     <BrowserRouter>
       <Routes>
@@ -148,11 +161,13 @@ export function AppRoutes() {
                 regions={regions}
                 onProvision={handleProvision}
                 onToggleStatus={handleToggleStatus}
+                onUnlock={handleUnlock}
               />
             }
           />
           <Route path="gateways" element={<GatewayStatusPage lang={lang} />} />
           <Route path="audit" element={<AuditLogsPage lang={lang} />} />
+          <Route path="workbench" element={<WorkbenchPage lang={lang} />} />
           <Route path="config" element={<SystemConfigPage lang={lang} />} />
         </Route>
       </Routes>
