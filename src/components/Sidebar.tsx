@@ -2,10 +2,10 @@ import { NavLink } from 'react-router-dom';
 import { TRANSLATIONS } from '../i18n/translations';
 import type { Language } from '../types';
 
-function NavIcon({ kind }: { kind: 'diag' | 'users' | 'gw' | 'audit' | 'bench' | 'svc' | 'bk' | 'cfg' }) {
+function NavIcon({ kind }: { kind: 'diag' | 'term' | 'users' | 'gw' | 'audit' | 'cfg' }) {
   const props = {
-    width: 17,
-    height: 17,
+    width: 16,
+    height: 16,
     viewBox: '0 0 24 24',
     fill: 'none',
     stroke: 'currentColor',
@@ -19,6 +19,15 @@ function NavIcon({ kind }: { kind: 'diag' | 'users' | 'gw' | 'audit' | 'bench' |
     return (
       <svg {...props}>
         <path d="M3 12h4l3-8 4 16 3-8h4" />
+      </svg>
+    );
+  }
+  if (kind === 'term') {
+    return (
+      <svg {...props}>
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <polyline points="7 10 10 13 7 16" />
+        <line x1="12" y1="16" x2="17" y2="16" />
       </svg>
     );
   }
@@ -49,31 +58,6 @@ function NavIcon({ kind }: { kind: 'diag' | 'users' | 'gw' | 'audit' | 'bench' |
       </svg>
     );
   }
-  if (kind === 'bench') {
-    return (
-      <svg {...props}>
-        <polyline points="4 17 10 11 4 5" />
-        <line x1="12" y1="19" x2="20" y2="19" />
-      </svg>
-    );
-  }
-  if (kind === 'svc') {
-    return (
-      <svg {...props}>
-        <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
-        <line x1="12" y1="2" x2="12" y2="12" />
-      </svg>
-    );
-  }
-  if (kind === 'bk') {
-    return (
-      <svg {...props}>
-        <ellipse cx="12" cy="5" rx="9" ry="3" />
-        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
-        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
-      </svg>
-    );
-  }
   return (
     <svg {...props}>
       <circle cx="12" cy="12" r="3" />
@@ -82,50 +66,93 @@ function NavIcon({ kind }: { kind: 'diag' | 'users' | 'gw' | 'audit' | 'bench' |
   );
 }
 
-export function Sidebar({ lang }: { lang: Language }) {
+export function Sidebar({
+  lang,
+  mobileOpen,
+  onCloseMobile,
+}: {
+  lang: Language;
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
+}) {
   const t = TRANSLATIONS[lang];
 
-  const navItems: Array<{
+  const observeItems: Array<{
     to: string;
     label: string;
-    icon: 'diag' | 'users' | 'gw' | 'audit' | 'bench' | 'svc' | 'bk' | 'cfg';
+    icon: 'diag' | 'gw' | 'audit';
   }> = [
     { to: '/', label: t.nav.diagnostics, icon: 'diag' },
-    { to: '/users', label: t.nav.accounts, icon: 'users' },
     { to: '/gateways', label: t.nav.gateways, icon: 'gw' },
     { to: '/audit', label: t.nav.audit, icon: 'audit' },
-    { to: '/workbench', label: t.nav.workbench, icon: 'bench' },
-    { to: '/services', label: t.nav.services, icon: 'svc' },
-    { to: '/backups', label: t.nav.backups, icon: 'bk' },
+  ];
+
+  const toolItems: Array<{
+    to: string;
+    label: string;
+    icon: 'term' | 'users' | 'cfg';
+  }> = [
+    { to: '/terminal', label: t.nav.terminal, icon: 'term' },
+    { to: '/users', label: t.nav.accounts, icon: 'users' },
     { to: '/config', label: t.nav.config, icon: 'cfg' },
   ];
 
   return (
-    <aside className="sidebar" aria-label="Primary navigation">
-      <div className="brand">
-        <div className="brand-mark">S</div>
-        <div>
-          <div className="brand-name">SAFAR</div>
-          <div className="brand-role">{t.consoleRole}</div>
+    <>
+      <div
+        className={`sidebar-backdrop${mobileOpen ? ' open' : ''}`}
+        onClick={onCloseMobile}
+        aria-hidden="true"
+      />
+      <aside className={`sidebar${mobileOpen ? ' open' : ''}`} aria-label="Primary navigation">
+        <div className="brand">
+          <div className="brand-mark">S</div>
+          <div>
+            <div className="brand-name">SAFAR</div>
+            <div className="brand-role">{t.consoleRole}</div>
+          </div>
         </div>
-      </div>
-      {navItems.map((item) => (
-        <NavLink
-          key={item.to}
-          to={item.to}
-          end={item.to === '/'}
-          className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
-        >
-          <NavIcon kind={item.icon} />
-          <span>{item.label}</span>
-        </NavLink>
-      ))}
-      <div className="sidebar-footer">
-        <div style={{ fontWeight: 700, color: '#E2E8F0', marginBottom: 4 }}>
-          Group 15 · MoL System
+
+        <div className="nav-section-label">{t.nav.observability}</div>
+        {observeItems.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.to === '/'}
+            onClick={onCloseMobile}
+            className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+          >
+            <span className="nav-link-inner">
+              <NavIcon kind={item.icon} />
+              <span>{item.label}</span>
+            </span>
+          </NavLink>
+        ))}
+
+        <div className="nav-section-label">{t.nav.developerTools}</div>
+        {toolItems.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            onClick={onCloseMobile}
+            className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+          >
+            <span className="nav-link-inner">
+              <NavIcon kind={item.icon} />
+              <span>{item.label}</span>
+            </span>
+          </NavLink>
+        ))}
+
+        <div className="sidebar-footer">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <strong className="mono" style={{ color: 'var(--ink)' }}>
+              {t.roleLabel}
+            </strong>
+            <span className="pulse-dot" />
+          </div>
         </div>
-        <div>RBAC Guard: DEVELOPER (RO)</div>
-      </div>
-    </aside>
+      </aside>
+    </>
   );
 }
