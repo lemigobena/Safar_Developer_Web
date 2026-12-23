@@ -6,51 +6,9 @@ import type {
 } from '../types';
 import { ApiClientError, apiRequest } from './client';
 
-export const FALLBACK_REGIONS: RegionOption[] = [
-  { id: 'reg-aa', name: 'Addis Ababa', code: 'AA' },
-  { id: 'reg-or', name: 'Oromia', code: 'OR' },
-  { id: 'reg-am', name: 'Amhara', code: 'AM' },
-  { id: 'reg-sd', name: 'Sidama', code: 'SD' },
-];
+export const FALLBACK_REGIONS: RegionOption[] = [];
 
-export const INITIAL_MANAGERS: TopLevelManager[] = [
-  {
-    id: 'fed-401',
-    name: 'Dr. Solomon Mengistu',
-    email: 'solomon.mol@safar.gov.et',
-    phone: '+251911000401',
-    role: 'FederalManager',
-    scope: 'National (Ministry of Logistics)',
-    regionId: null,
-    isActive: true,
-    preferredLang: 'EN',
-    createdAt: '2026-12-09T09:00:00.000Z',
-  },
-  {
-    id: 'rm-1',
-    name: 'Chaltu Lemma',
-    email: 'chaltu.rm@safar.gov.et',
-    phone: '+251911000501',
-    role: 'RegionalManager',
-    scope: 'Oromia (OR)',
-    regionId: 'reg-or',
-    isActive: true,
-    preferredLang: 'AO',
-    createdAt: '2026-12-09T09:15:00.000Z',
-  },
-  {
-    id: 'rm-2',
-    name: 'Tewodros Ayele',
-    email: 'tewodros.rm@safar.gov.et',
-    phone: '+251911000502',
-    role: 'RegionalManager',
-    scope: 'Amhara (AM)',
-    regionId: 'reg-am',
-    isActive: true,
-    preferredLang: 'AM',
-    createdAt: '2026-12-09T09:30:00.000Z',
-  },
-];
+export const INITIAL_MANAGERS: TopLevelManager[] = [];
 
 export interface ProvisionManagerPayload {
   name: string;
@@ -75,8 +33,8 @@ export async function fetchManagedAccounts(): Promise<{
     return { ...data, isFallback: false };
   } catch {
     return {
-      accounts: INITIAL_MANAGERS,
-      regions: FALLBACK_REGIONS,
+      accounts: [],
+      regions: [],
       isFallback: true,
     };
   }
@@ -93,7 +51,12 @@ export async function provisionManagedAccount(
     });
     return data;
   } catch (err) {
-    if (err instanceof ApiClientError && !err.isNetworkError && err.status !== 0) {
+    if (
+      err instanceof ApiClientError &&
+      !err.isNetworkError &&
+      err.status !== 0 &&
+      err.status !== 404
+    ) {
       throw err;
     }
     const targetRegion = regions.find((r) => r.id === payload.regionId);
@@ -133,7 +96,12 @@ export async function toggleManagedAccountStatus(
     });
     return data;
   } catch (err) {
-    if (err instanceof ApiClientError && !err.isNetworkError && err.status !== 0) {
+    if (
+      err instanceof ApiClientError &&
+      !err.isNetworkError &&
+      err.status !== 0 &&
+      err.status !== 404
+    ) {
       throw err;
     }
     return { id, role, isActive };
@@ -156,7 +124,12 @@ export async function unlockManagedAccount(
     });
     return data;
   } catch (err) {
-    if (err instanceof ApiClientError && !err.isNetworkError && err.status !== 0) {
+    if (
+      err instanceof ApiClientError &&
+      !err.isNetworkError &&
+      err.status !== 0 &&
+      err.status !== 404
+    ) {
       throw err;
     }
     return { id, role, failedAttempts: 0, lockedUntil: null };

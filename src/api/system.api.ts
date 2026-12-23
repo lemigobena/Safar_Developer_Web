@@ -10,47 +10,7 @@ import type {
 } from '../types';
 import { ApiClientError, apiRequest } from './client';
 
-export const GATEWAYS: GatewayHealth[] = [
-  {
-    id: 'telebirr',
-    name: 'Telebirr Mobile Money',
-    provider: 'TELEBIRR',
-    mode: 'simulated',
-    status: 'Healthy',
-    latencyMs: 22,
-    webhookConfigured: true,
-    lastCheckedAt: '2026-12-20T10:00:00.000Z',
-  },
-  {
-    id: 'cbe_birr',
-    name: 'CBE Birr Mobile Money',
-    provider: 'CBE_BIRR',
-    mode: 'simulated',
-    status: 'Healthy',
-    latencyMs: 28,
-    webhookConfigured: true,
-    lastCheckedAt: '2026-12-20T10:00:00.000Z',
-  },
-  {
-    id: 'ussd_sms',
-    name: 'USSD (*842#) & Multilingual SMS',
-    shortcode: '*842#',
-    supportedLanguages: ['EN', 'AM', 'AO'],
-    mode: 'simulated',
-    status: 'Healthy',
-    latencyMs: 14,
-    recentSmsCount: 12,
-    lastCheckedAt: '2026-12-20T10:00:00.000Z',
-  },
-  {
-    id: 'postgres_cron',
-    name: 'PostgreSQL 18 Primary + Seat-Lock Cron',
-    mode: 'live',
-    status: 'Healthy',
-    latencyMs: 6,
-    lastCheckedAt: '2026-12-20T10:00:00.000Z',
-  },
-];
+export const GATEWAYS: GatewayHealth[] = [];
 
 export const DEFAULT_CONFIG: SystemRuntimeConfig = {
   seatLockTtlMinutes: 10,
@@ -59,53 +19,62 @@ export const DEFAULT_CONFIG: SystemRuntimeConfig = {
   authLockoutMinutes: 15,
   ussdShortcode: '*842#',
   maintenanceMode: false,
-  readOnlyOperationalAccess: true,
-  updatedAt: '2026-12-20T10:00:00.000Z',
+  readOnlyOperationalAccess: false,
+  updatedAt: new Date(0).toISOString(),
   updatedBy: null,
+  maxHoldsPerPassenger: 3,
+  webhookGraceSeconds: 120,
+  jwtAccessTtlMinutes: 30,
+  apiRateLimitPerMin: 120,
+  authRateLimitPer15m: 20,
+  corsOrigins: '',
+  defaultLanguage: 'EN',
+  gatewayMode: 'simulated',
+  smsRetryAttempts: 2,
+  allowWalkInBookings: true,
+  enforceHmacSignatures: true,
+  verboseRequestLogging: false,
+  auditRetentionDays: 365,
+  logRetentionDays: 30,
+  metricsIntervalSeconds: 30,
+  slowQueryThresholdMs: 500,
 };
 
 export const FALLBACK_DIAGNOSTICS: DiagnosticsOverview = {
   serviceStatus: 'Healthy',
-  uptimeSeconds: 14820,
+  uptimeSeconds: 0,
   config: DEFAULT_CONFIG,
-  gateways: GATEWAYS,
+  gateways: [],
   roleCounts: {
-    DEVELOPER: 1,
-    FEDERAL_MANAGER: 1,
-    REGIONAL_MANAGER: 4,
-    STATION_MANAGER: 6,
-    STATION_OPERATOR: 14,
-    DRIVER: 42,
-    PASSENGER: 318,
+    DEVELOPER: 0,
+    FEDERAL_MANAGER: 0,
+    REGIONAL_MANAGER: 0,
+    STATION_MANAGER: 0,
+    STATION_OPERATOR: 0,
+    DRIVER: 0,
+    PASSENGER: 0,
   },
-  activeSeatLocks: 7,
-  regionsCount: 4,
+  activeSeatLocks: 0,
+  regionsCount: 0,
   apiMetrics: {
-    uptimeSeconds: 14820,
-    totalRequests: 4280,
-    totalErrors: 14,
-    endpoints: [
-      { routeGroup: '/api/passengers', requestCount: 1840, errorCount: 4, avgLatencyMs: 24.5, maxLatencyMs: 88.2, lastStatus: 200 },
-      { routeGroup: '/api/reservations', requestCount: 910, errorCount: 6, avgLatencyMs: 31.2, maxLatencyMs: 112.0, lastStatus: 201 },
-      { routeGroup: '/api/payments', requestCount: 620, errorCount: 2, avgLatencyMs: 42.8, maxLatencyMs: 145.3, lastStatus: 200 },
-      { routeGroup: '/api/ussd', requestCount: 510, errorCount: 1, avgLatencyMs: 18.4, maxLatencyMs: 54.0, lastStatus: 200 },
-      { routeGroup: '/api/developers', requestCount: 240, errorCount: 1, avgLatencyMs: 14.1, maxLatencyMs: 39.6, lastStatus: 200 },
-      { routeGroup: '/api/audit', requestCount: 160, errorCount: 0, avgLatencyMs: 16.9, maxLatencyMs: 44.2, lastStatus: 200 },
-    ],
+    uptimeSeconds: 0,
+    totalRequests: 0,
+    totalErrors: 0,
+    endpoints: [],
   },
 };
 
 export const FALLBACK_RUNTIME: RuntimeTelemetry = {
-  nodeVersion: 'v22.x',
-  platform: 'linux',
-  environment: 'development',
-  uptimeSeconds: 14820,
-  memory: { rssMb: 94.2, heapUsedMb: 42.6, heapTotalMb: 68.0 },
-  database: { status: 'Healthy', latencyMs: 6 },
-  auditLogCount: 34,
+  nodeVersion: '-',
+  platform: '-',
+  environment: '-',
+  uptimeSeconds: 0,
+  memory: { rssMb: 0, heapUsedMb: 0, heapTotalMb: 1 },
+  database: { status: 'Healthy', latencyMs: 0 },
+  auditLogCount: 0,
   activeSeatLocks: 0,
-  rateLimitPolicy: { apiRequestsPerMinute: 120, authRequestsPer15Minutes: 20 },
-  corsOrigin: '*',
+  rateLimitPolicy: { apiRequestsPerMinute: 0, authRequestsPer15Minutes: 0 },
+  corsOrigin: '-',
 };
 
 export async function fetchDiagnosticsOverview(): Promise<{
@@ -135,6 +104,21 @@ export async function fetchRuntimeTelemetry(): Promise<{
   }
 }
 
+export function withGatewayStats(
+  gateways: GatewayHealth[],
+  _simulateTimeout = false,
+): GatewayHealth[] {
+  return gateways.map((g) => ({
+    ...g,
+    stats: g.stats ?? {
+      totalRequests: 0,
+      succeededRequests: 0,
+      failedRequests: 0,
+      history: [],
+    },
+  }));
+}
+
 export async function fetchGatewayHealth(simulateTimeout = false): Promise<{
   gateways: GatewayHealth[];
   isFallback: boolean;
@@ -144,16 +128,15 @@ export async function fetchGatewayHealth(simulateTimeout = false): Promise<{
     const { data } = await apiRequest<{ gateways: GatewayHealth[] }>(
       `/developers/gateways${qs}`,
     );
-    return { gateways: data.gateways, isFallback: false };
+    return {
+      gateways: withGatewayStats(data.gateways, simulateTimeout),
+      isFallback: false,
+    };
   } catch {
-    const fallback = simulateTimeout
-      ? GATEWAYS.map((g) =>
-          g.id === 'telebirr' || g.id === 'cbe_birr'
-            ? { ...g, status: 'Degraded' as const, latencyMs: 5000 }
-            : g,
-        )
-      : GATEWAYS;
-    return { gateways: fallback, isFallback: true };
+    return {
+      gateways: [],
+      isFallback: true,
+    };
   }
 }
 
@@ -161,43 +144,47 @@ export async function fetchSystemConfig(): Promise<{
   config: SystemRuntimeConfig;
   isFallback: boolean;
 }> {
-  try {
-    const { data } = await apiRequest<SystemRuntimeConfig>('/developers/config');
-    return { config: data, isFallback: false };
-  } catch {
-    return { config: DEFAULT_CONFIG, isFallback: true };
-  }
+  const { data } = await apiRequest<SystemRuntimeConfig>('/developers/config');
+  return { config: { ...DEFAULT_CONFIG, ...data }, isFallback: false };
 }
 
 export async function updateSystemConfig(
-  patch: Partial<
-    Pick<
-      SystemRuntimeConfig,
-      | 'seatLockTtlMinutes'
-      | 'seatLockSweepIntervalSeconds'
-      | 'authMaxFailedAttempts'
-      | 'authLockoutMinutes'
-      | 'ussdShortcode'
-      | 'maintenanceMode'
-    >
-  >,
+  patch: Partial<SystemRuntimeConfig>,
 ): Promise<SystemRuntimeConfig> {
-  try {
-    const { data } = await apiRequest<SystemRuntimeConfig>('/developers/config', {
-      method: 'PATCH',
-      body: JSON.stringify(patch),
-    });
-    return data;
-  } catch (err) {
-    if (err instanceof ApiClientError && !err.isNetworkError && err.status !== 0) {
-      throw err;
-    }
-    return {
-      ...DEFAULT_CONFIG,
-      ...patch,
-      updatedAt: new Date().toISOString(),
-    };
-  }
+  const payload = {
+    ...(patch.seatLockTtlMinutes !== undefined ? { seatLockTtlMinutes: patch.seatLockTtlMinutes } : {}),
+    ...(patch.seatLockSweepIntervalSeconds !== undefined
+      ? { seatLockSweepIntervalSeconds: patch.seatLockSweepIntervalSeconds }
+      : {}),
+    ...(patch.authMaxFailedAttempts !== undefined
+      ? { authMaxFailedAttempts: patch.authMaxFailedAttempts }
+      : {}),
+    ...(patch.authLockoutMinutes !== undefined ? { authLockoutMinutes: patch.authLockoutMinutes } : {}),
+    ...(patch.ussdShortcode !== undefined ? { ussdShortcode: patch.ussdShortcode } : {}),
+    ...(patch.maintenanceMode !== undefined ? { maintenanceMode: patch.maintenanceMode } : {}),
+    ...(patch.maxHoldsPerPassenger !== undefined ? { maxHoldsPerPassenger: patch.maxHoldsPerPassenger } : {}),
+    ...(patch.webhookGraceSeconds !== undefined ? { webhookGraceSeconds: patch.webhookGraceSeconds } : {}),
+    ...(patch.jwtAccessTtlMinutes !== undefined ? { jwtAccessTtlMinutes: patch.jwtAccessTtlMinutes } : {}),
+    ...(patch.apiRateLimitPerMin !== undefined ? { apiRateLimitPerMin: patch.apiRateLimitPerMin } : {}),
+    ...(patch.authRateLimitPer15m !== undefined ? { authRateLimitPer15m: patch.authRateLimitPer15m } : {}),
+    ...(patch.corsOrigins !== undefined ? { corsOrigins: patch.corsOrigins } : {}),
+    ...(patch.defaultLanguage !== undefined ? { defaultLanguage: patch.defaultLanguage } : {}),
+    ...(patch.gatewayMode !== undefined ? { gatewayMode: patch.gatewayMode } : {}),
+    ...(patch.smsRetryAttempts !== undefined ? { smsRetryAttempts: patch.smsRetryAttempts } : {}),
+    ...(patch.allowWalkInBookings !== undefined ? { allowWalkInBookings: patch.allowWalkInBookings } : {}),
+    ...(patch.enforceHmacSignatures !== undefined ? { enforceHmacSignatures: patch.enforceHmacSignatures } : {}),
+    ...(patch.verboseRequestLogging !== undefined ? { verboseRequestLogging: patch.verboseRequestLogging } : {}),
+    ...(patch.auditRetentionDays !== undefined ? { auditRetentionDays: patch.auditRetentionDays } : {}),
+    ...(patch.logRetentionDays !== undefined ? { logRetentionDays: patch.logRetentionDays } : {}),
+    ...(patch.metricsIntervalSeconds !== undefined ? { metricsIntervalSeconds: patch.metricsIntervalSeconds } : {}),
+    ...(patch.slowQueryThresholdMs !== undefined ? { slowQueryThresholdMs: patch.slowQueryThresholdMs } : {}),
+  };
+
+  const { data } = await apiRequest<SystemRuntimeConfig>('/developers/config', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+  return { ...DEFAULT_CONFIG, ...data };
 }
 
 export async function triggerSeatLockSweep(): Promise<SeatLockSweepResult> {
@@ -208,7 +195,12 @@ export async function triggerSeatLockSweep(): Promise<SeatLockSweepResult> {
     );
     return data;
   } catch (err) {
-    if (err instanceof ApiClientError && !err.isNetworkError && err.status !== 0) {
+    if (
+      err instanceof ApiClientError &&
+      !err.isNetworkError &&
+      err.status !== 0 &&
+      err.status !== 404
+    ) {
       throw err;
     }
     return { expiredCount: 0, expiredIds: [], executedAt: new Date().toISOString() };

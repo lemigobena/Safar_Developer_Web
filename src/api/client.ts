@@ -108,6 +108,10 @@ export async function apiRequest<T>(
   }
 
   if (!response.ok || !payload.success || payload.data === undefined) {
+    if (response.status === 401 && path !== '/auth/developer/login') {
+      clearStoredSession();
+      window.dispatchEvent(new Event('safar:auth-expired'));
+    }
     throw new ApiClientError(
       payload.error?.message ?? `Request failed with status ${response.status}`,
       response.status,
@@ -120,10 +124,69 @@ export async function apiRequest<T>(
     : { data: payload.data };
 }
 
-export const MOCK_DEVELOPER = {
-  id: 'dev-001',
-  name: 'Lemi Gobena',
-  email: 'lemi.dev@safar.gov.et',
-  phone: '+251900000001',
-  readOnlyAccess: true,
-};
+export async function rawApiRequest(
+  method: string,
+  path: string,
+  rawBody?: string,
+): Promise<{
+  ok: boolean;
+  status: number;
+  latencyMs: number;
+  headers: Record<string, string>;
+  body: unknown;
+  isNetworkError: boolean;
+}> {
+  const token = getStoredToken();
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const targetUrl =
+    normalizedPath === '/health'
+      ? `${API_BASE_URL.replace(/\/api$/, '')}/health`
+      : `${API_BASE_URL}${normalizedPath.replace(/^\/api(?=\/|$)/, '')}`;
+
+  const startedAt = performance.now();
+  try {
+    const response = await fetch(targetUrl, {
+      method: method.toUpperCase(),
+      headers,
+      ...(rawBody && !['GET', 'HEAD'].includes(method.toUpperCase())
+        ? { body: rawBody }
+        : {}),
+    });
+    const latencyMs = Math.max(1, Math.round(performance.now() - startedAt));
+    const resHeaders: Record<string, string> = {};
+    response.headers.forEach((v, k) => {
+      resHeaders[k] = v;
+    });
+    const text = await response.text();
+    let parsed: unknown = text;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      // keep raw text
+    }
+    return {
+      ok: response.ok,
+      status: response.status,
+      latencyMs,
+      headers: resHeaders,
+      body: parsed,
+      isNetworkError: false,
+    };
+  } catch {
+    return {
+      ok: false,
+      status: 0,
+      latencyMs: Math.max(1, Math.round(performance.now() - startedAt)),
+      headers: {},
+      body: { error: 'NETWORK_UNAVAILABLE', message: 'Unable to reach Safar Backend API' },
+      isNetworkError: true,
+    };
+  }
+}
