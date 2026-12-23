@@ -1,0 +1,494 @@
+/* Clean IDE-Style Terminal Workbench (No Stat Cards — Inline Status Bars) */
+.ide-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: calc(100dvh - 104px);
+  min-height: 540px;
+  width: 100%;
+}
+
+.ide-page .page-header {
+  margin-bottom: 0;
+  padding-bottom: 12px;
+}
+
+.ide-shell {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 296px;
+  border-radius: 10px;
+  border: 1px solid #1E293B;
+  background: #060910;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+
+/* Main Backend Terminal Pane */
+.ide-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid #1E293B;
+}
+
+.ide-tabbar {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px 0 0;
+  background: #0B1120;
+  border-bottom: 1px solid #1E293B;
+  flex-shrink: 0;
+}
+
+.ide-tabs-scroll {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  min-width: 0;
+  flex: 1;
+}
+
+.ide-tabs-scroll::-webkit-scrollbar {
+  height: 3px;
+}
+
+.ide-tab {
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  background: #0B1120;
+  border: none;
+  border-right: 1px solid #1E293B;
+  border-top: 2px solid transparent;
+  color: #64748B;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 110ms ease, color 110ms ease;
+}
+
+.ide-tab:hover {
+  background: rgba(148, 163, 184, 0.06);
+  color: #CBD5E1;
+}
+
+.ide-tab.active {
+  background: #060910;
+  border-top-color: #2DD4BF;
+  color: #E2E8F0;
+}
+
+.ide-tab-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  border: none;
+  background: transparent;
+  color: #64748B;
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  margin-left: 2px;
+}
+
+.ide-tab-close:hover {
+  background: rgba(148, 163, 184, 0.18);
+  color: #F8FAFC;
+}
+
+.ide-tab-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.ide-tool-btn {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94A3B8;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 110ms ease, color 110ms ease, border-color 110ms ease;
+}
+
+.ide-tool-btn:hover:not(:disabled) {
+  background: rgba(148, 163, 184, 0.12);
+  color: #F8FAFC;
+}
+
+.ide-tool-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ide-tool-btn.stop {
+  color: #F87171;
+  border-color: rgba(248, 113, 113, 0.35);
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.ide-tool-btn.stop:hover {
+  background: rgba(239, 68, 68, 0.18);
+  color: #FCA5A5;
+}
+
+.ide-tool-btn.start {
+  color: #34D399;
+  border-color: rgba(52, 211, 153, 0.35);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.ide-tool-btn.start:hover {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6EE7B7;
+}
+
+/* Slim Level Filter Toolbar */
+.ide-filter-strip {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 12px;
+  background: #080C16;
+  border-bottom: 1px solid #1E293B;
+  flex-shrink: 0;
+}
+
+.ide-level-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ide-level-tab {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  color: #64748B;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ide-level-tab:hover {
+  color: #CBD5E1;
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.ide-level-tab.active {
+  color: #2DD4BF;
+  background: rgba(45, 212, 191, 0.12);
+}
+
+.ide-level-count {
+  font-size: 0.65rem;
+  opacity: 0.75;
+}
+
+/* Monospace Log Stream */
+.ide-log-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.79rem;
+  line-height: 1.5;
+  color: #CBD5E1;
+}
+
+.ide-log-row {
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 3px 6px;
+  border-radius: 3px;
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ide-log-row:hover {
+  background: rgba(148, 163, 184, 0.07);
+}
+
+.ide-ts {
+  color: #475569;
+  font-size: 0.73rem;
+  flex-shrink: 0;
+}
+
+.ide-lvl {
+  font-size: 0.68rem;
+  font-weight: 700;
+  width: 40px;
+  flex-shrink: 0;
+}
+
+.ide-lvl.INFO { color: #34D399; }
+.ide-lvl.AUDIT { color: #38BDF8; }
+.ide-lvl.WARN { color: #FBBF24; }
+.ide-lvl.ERROR { color: #F87171; }
+
+.ide-tag {
+  color: #60A5FA;
+  font-size: 0.73rem;
+  flex-shrink: 0;
+}
+
+.ide-msg-ok { color: #E2E8F0; }
+.ide-msg-warn { color: #FDE68A; }
+.ide-msg-err { color: #FCA5A5; }
+.ide-msg-info { color: #BAE6FD; }
+
+/* Docked CLI Input Line */
+.ide-cli-output {
+  padding: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: #94A3B8;
+  background: #0A0F1C;
+  border-top: 1px solid #1E293B;
+  white-space: pre-wrap;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.ide-cli-form {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  background: #0B1120;
+  border-top: 1px solid #1E293B;
+  flex-shrink: 0;
+}
+
+.ide-prompt {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #2DD4BF;
+  white-space: nowrap;
+}
+
+.ide-cli-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #F8FAFC;
+  font-family: var(--font-mono);
+  font-size: 0.79rem;
+}
+
+/* Slim IDE Bottom Status & Control Bar */
+.ide-statusbar {
+  min-height: 36px;
+  padding: 4px 12px;
+  background: #0F172A;
+  border-top: 1px solid #1E293B;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  color: #94A3B8;
+  flex-shrink: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.ide-status-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ide-status-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ide-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #10B981;
+}
+
+.ide-status-dot.paused { background: #F59E0B; }
+.ide-status-dot.stopped { background: #EF4444; }
+
+.ide-stat-ok { color: #34D399; font-weight: 700; }
+.ide-stat-err { color: #F87171; font-weight: 700; }
+.ide-stat-val { color: #F1F5F9; font-weight: 700; }
+
+/* Right Docked IDE Services Sidebar */
+.ide-sidebar {
+  display: flex;
+  flex-direction: column;
+  background: #0B1120;
+  min-height: 0;
+}
+
+.ide-sidebar-head {
+  height: 38px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #1E293B;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748B;
+  flex-shrink: 0;
+}
+
+.ide-svc-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.ide-svc-row {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid #141D2E;
+  background: transparent;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+  color: #CBD5E1;
+  transition: background-color 110ms ease;
+}
+
+.ide-svc-row:hover {
+  background: rgba(148, 163, 184, 0.07);
+}
+
+.ide-svc-row.active {
+  background: rgba(45, 212, 191, 0.1);
+  border-left: 2px solid #2DD4BF;
+}
+
+.ide-svc-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ide-svc-line1 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #E2E8F0;
+}
+
+.ide-svc-line2 {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: #64748B;
+  padding-left: 14px;
+}
+
+.ide-svc-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ide-mini-stop {
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  background: rgba(239, 68, 68, 0.08);
+  color: #F87171;
+}
+
+.ide-mini-stop:hover {
+  background: rgba(239, 68, 68, 0.2);
+}
+
+.ide-mini-stop.start {
+  border-color: rgba(52, 211, 153, 0.35);
+  background: rgba(16, 185, 129, 0.08);
+  color: #34D399;
+}
+
+.ide-mini-stop.start:hover {
+  background: rgba(16, 185, 129, 0.2);
+}
+
+@media (max-width: 980px) {
+  .ide-page {
+    height: auto;
+  }
+
+  .ide-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .ide-main {
+    border-right: none;
+    border-bottom: 1px solid #1E293B;
+    min-height: 440px;
+  }
+}
