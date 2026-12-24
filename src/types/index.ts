@@ -161,3 +161,116 @@ export interface AuditLogEntry {
   channel: string;
   createdAt: string;
 }
+
+export type ManagedServiceId =
+  | 'Safar_Developer_Web'
+  | 'Safar_StationOperator_Web'
+  | 'Safar_StationManager_Web'
+  | 'Safar_RegionalManager_Web'
+  | 'Safar_FederalManager_Web'
+  | 'Safar_Backend'
+  | 'PostgreSQL';
+
+export type ServiceCategory = 'frontend' | 'backend' | 'database';
+export type ServiceStatusValue = 'Running' | 'Stopped' | 'API Paused' | 'Degraded';
+
+export interface ManagedServiceView {
+  id: ManagedServiceId;
+  name: string;
+  category: ServiceCategory;
+  status: ServiceStatusValue;
+  running: boolean;
+  apiGateEnabled: boolean;
+  pids: number[];
+  ports: number[];
+  defaultPort: number;
+  url: string | null;
+  repoExists: boolean;
+  isSelf: boolean;
+  canStartFromUi: boolean;
+  canStopFromUi: boolean;
+  note?: string;
+}
+
+export interface ServicesOverviewResponse {
+  services: ManagedServiceView[];
+  operationalApiPaused: boolean;
+  stoppedPortals: ManagedServiceId[];
+}
+
+export type BackupEntityName =
+  | 'Region'
+  | 'Developer'
+  | 'FederalManager'
+  | 'RegionalManager'
+  | 'Station'
+  | 'StationManager'
+  | 'StationOperator'
+  | 'Driver'
+  | 'Vehicle'
+  | 'Passenger'
+  | 'Route'
+  | 'Trip'
+  | 'TripRequest'
+  | 'Reservation'
+  | 'Approval'
+  | 'Payment'
+  | 'DriverSettlement'
+  | 'AuditLog';
+
+export type BackupRestoreMode = 'override' | 'merge' | 'add';
+
+export interface BackupEntityInfo {
+  name: BackupEntityName;
+  label: string;
+  group: 'Infrastructure' | 'Governance' | 'Operations' | 'Audit';
+  rowCount: number | null;
+  dependsOn: BackupEntityName[];
+}
+
+export interface BackupDocument {
+  format: 'safar-backup-v1';
+  backupId: string;
+  label: string;
+  createdAt: string;
+  createdBy: {
+    id: string;
+    name: string;
+  };
+  selectionMode: 'all' | 'selected';
+  selectedEntities: BackupEntityName[];
+  counts: Partial<Record<BackupEntityName, number>>;
+  data: Partial<Record<BackupEntityName, Array<Record<string, unknown>>>>;
+}
+
+export interface SavedBackupSummary {
+  backupId: string;
+  filename: string;
+  label: string;
+  createdAt: string;
+  selectionMode: 'all' | 'selected';
+  selectedEntities: BackupEntityName[];
+  totalRecords: number;
+  sizeBytes: number;
+}
+
+export interface EntityRestoreSummary {
+  entity: BackupEntityName;
+  deleted: number;
+  inserted: number;
+  updated: number;
+  skipped: number;
+}
+
+export interface RestoreBackupResult {
+  mode: BackupRestoreMode;
+  restoredEntities: BackupEntityName[];
+  summary: EntityRestoreSummary[];
+  totals: {
+    deleted: number;
+    inserted: number;
+    updated: number;
+    skipped: number;
+  };
+  restoredAt: string;
+}

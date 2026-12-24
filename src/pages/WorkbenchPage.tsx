@@ -258,7 +258,7 @@ export function WorkbenchPage({ lang }: { lang: Language }) {
               <label htmlFor="wb-payload">Webhook JSON Payload</label>
               <textarea
                 id="wb-payload"
-                rows={5}
+                rows={6}
                 className="mono"
                 value={rawPayload}
                 onChange={(e) => setRawPayload(e.target.value)}

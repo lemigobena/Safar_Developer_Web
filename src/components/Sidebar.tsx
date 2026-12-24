@@ -2,7 +2,7 @@ import { NavLink } from 'react-router-dom';
 import { TRANSLATIONS } from '../i18n/translations';
 import type { Language } from '../types';
 
-function NavIcon({ kind }: { kind: 'diag' | 'users' | 'gw' | 'audit' | 'bench' | 'cfg' }) {
+function NavIcon({ kind }: { kind: 'diag' | 'users' | 'gw' | 'audit' | 'bench' | 'svc' | 'bk' | 'cfg' }) {
   const props = {
     width: 17,
     height: 17,
@@ -57,6 +57,23 @@ function NavIcon({ kind }: { kind: 'diag' | 'users' | 'gw' | 'audit' | 'bench' |
       </svg>
     );
   }
+  if (kind === 'svc') {
+    return (
+      <svg {...props}>
+        <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+        <line x1="12" y1="2" x2="12" y2="12" />
+      </svg>
+    );
+  }
+  if (kind === 'bk') {
+    return (
+      <svg {...props}>
+        <ellipse cx="12" cy="5" rx="9" ry="3" />
+        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+      </svg>
+    );
+  }
   return (
     <svg {...props}>
       <circle cx="12" cy="12" r="3" />
@@ -71,13 +88,15 @@ export function Sidebar({ lang }: { lang: Language }) {
   const navItems: Array<{
     to: string;
     label: string;
-    icon: 'diag' | 'users' | 'gw' | 'audit' | 'bench' | 'cfg';
+    icon: 'diag' | 'users' | 'gw' | 'audit' | 'bench' | 'svc' | 'bk' | 'cfg';
   }> = [
     { to: '/', label: t.nav.diagnostics, icon: 'diag' },
     { to: '/users', label: t.nav.accounts, icon: 'users' },
     { to: '/gateways', label: t.nav.gateways, icon: 'gw' },
     { to: '/audit', label: t.nav.audit, icon: 'audit' },
     { to: '/workbench', label: t.nav.workbench, icon: 'bench' },
+    { to: '/services', label: t.nav.services, icon: 'svc' },
+    { to: '/backups', label: t.nav.backups, icon: 'bk' },
     { to: '/config', label: t.nav.config, icon: 'cfg' },
   ];
 

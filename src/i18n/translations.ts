@@ -17,6 +17,8 @@ export interface DeveloperTranslations {
     gateways: string;
     audit: string;
     workbench: string;
+    services: string;
+    backups: string;
     config: string;
   };
   dashboard: {
@@ -133,6 +135,8 @@ export const TRANSLATIONS: Record<Language, DeveloperTranslations> = {
       gateways: 'Gateway Adapters',
       audit: 'Audit Stream (RO)',
       workbench: 'Dev Workbench',
+      services: 'Service Control',
+      backups: 'Backup & Restore',
       config: 'System Config',
     },
     dashboard: {
@@ -247,6 +251,8 @@ export const TRANSLATIONS: Record<Language, DeveloperTranslations> = {
       gateways: 'የጌትዌይ አዳፕተሮች',
       audit: 'የኦዲት መዝገብ (RO)',
       workbench: 'የገንቢ መገልገያዎች',
+      services: 'የአገልግሎት ቁጥጥር',
+      backups: 'ምትኬ እና መመለሻ',
       config: 'የስርዓት ቅንብር',
     },
     dashboard: {
@@ -361,6 +367,8 @@ export const TRANSLATIONS: Record<Language, DeveloperTranslations> = {
       gateways: 'Adaptoota Gateway',
       audit: 'Galmee Audit (RO)',
       workbench: 'Meeshaalee Developer',
+      services: 'To’annoo Tajaajilaa',
+      backups: 'Kuusaa Deebii & Bakka Bu’iinsa',
       config: 'Qindaa’ina Sirnaa',
     },
     dashboard: {

@@ -20,9 +20,11 @@ import {
 import { ProtectedRoute } from '../components/ProtectedRoute';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { AuditLogsPage } from '../pages/AuditLogsPage';
+import { BackupRestorePage } from '../pages/BackupRestorePage';
 import { DashboardPage } from '../pages/DashboardPage';
 import { GatewayStatusPage } from '../pages/GatewayStatusPage';
 import { LoginPage } from '../pages/LoginPage';
+import { ServiceControlPage } from '../pages/ServiceControlPage';
 import { SystemConfigPage } from '../pages/SystemConfigPage';
 import { UsersRbacPage } from '../pages/UsersRbacPage';
 import { WorkbenchPage } from '../pages/WorkbenchPage';
@@ -168,6 +170,8 @@ export function AppRoutes() {
           <Route path="gateways" element={<GatewayStatusPage lang={lang} />} />
           <Route path="audit" element={<AuditLogsPage lang={lang} />} />
           <Route path="workbench" element={<WorkbenchPage lang={lang} />} />
+          <Route path="services" element={<ServiceControlPage lang={lang} />} />
+          <Route path="backups" element={<BackupRestorePage lang={lang} />} />
           <Route path="config" element={<SystemConfigPage lang={lang} />} />
         </Route>
       </Routes>
