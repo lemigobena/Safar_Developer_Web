@@ -20,18 +20,17 @@ import {
 import { ProtectedRoute } from '../components/ProtectedRoute';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { AuditLogsPage } from '../pages/AuditLogsPage';
-import { BackupRestorePage } from '../pages/BackupRestorePage';
 import { DashboardPage } from '../pages/DashboardPage';
 import { GatewayStatusPage } from '../pages/GatewayStatusPage';
 import { LoginPage } from '../pages/LoginPage';
-import { ServiceControlPage } from '../pages/ServiceControlPage';
 import { SystemConfigPage } from '../pages/SystemConfigPage';
+import { TerminalApiPage } from '../pages/TerminalApiPage';
 import { UsersRbacPage } from '../pages/UsersRbacPage';
-import { WorkbenchPage } from '../pages/WorkbenchPage';
 import type {
   Language,
   ManagedAccountRole,
   RegionOption,
+  ThemeMode,
   TopLevelManager,
 } from '../types';
 
@@ -42,15 +41,45 @@ export function AppRoutes() {
   const [lang, setLang] = useState<Language>(
     () => session?.user.preferredLang ?? 'EN',
   );
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    try {
+      return localStorage.getItem('safar_dev_theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
   const [authError, setAuthError] = useState<string | null>(null);
   const [managers, setManagers] = useState<TopLevelManager[]>(INITIAL_MANAGERS);
   const [regions, setRegions] = useState<RegionOption[]>(FALLBACK_REGIONS);
 
   useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('safar_dev_theme', theme);
+    } catch {
+      // Ignore storage quota errors.
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    const onAuthExpired = () => {
+      setSession(null);
+      setManagers([]);
+      setRegions([]);
+    };
+    window.addEventListener('safar:auth-expired', onAuthExpired);
+    return () => window.removeEventListener('safar:auth-expired', onAuthExpired);
+  }, []);
+
+  useEffect(() => {
     let cancelled = false;
     void fetchDeveloperProfile().then((next) => {
-      if (!cancelled && next) {
+      if (!cancelled) {
         setSession(next);
+        if (!next) {
+          setManagers([]);
+          setRegions([]);
+        }
       }
     });
     return () => {
@@ -87,8 +116,10 @@ export function AppRoutes() {
   };
 
   const handleLogout = () => {
-    logoutDeveloper();
+    void logoutDeveloper();
     setSession(null);
+    setManagers([]);
+    setRegions([]);
     setAuthError(null);
   };
 
@@ -145,15 +176,18 @@ export function AppRoutes() {
             <ProtectedRoute isAuthenticated={Boolean(session)}>
               <DashboardLayout
                 devName={session?.user.name ?? ''}
-                mode={session?.mode ?? 'fallback'}
+                mode="live"
                 lang={lang}
                 onLangChange={setLang}
                 onLogout={handleLogout}
+                theme={theme}
+                onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
               />
             </ProtectedRoute>
           }
         >
           <Route index element={<DashboardPage lang={lang} managers={managers} />} />
+          <Route path="terminal" element={<TerminalApiPage lang={lang} />} />
           <Route
             path="users"
             element={
@@ -169,9 +203,6 @@ export function AppRoutes() {
           />
           <Route path="gateways" element={<GatewayStatusPage lang={lang} />} />
           <Route path="audit" element={<AuditLogsPage lang={lang} />} />
-          <Route path="workbench" element={<WorkbenchPage lang={lang} />} />
-          <Route path="services" element={<ServiceControlPage lang={lang} />} />
-          <Route path="backups" element={<BackupRestorePage lang={lang} />} />
           <Route path="config" element={<SystemConfigPage lang={lang} />} />
         </Route>
       </Routes>

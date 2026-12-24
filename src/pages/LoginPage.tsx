@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { TRANSLATIONS } from '../i18n/translations';
+import { LanguageDropdown } from '../components/LanguageDropdown';
 import type { Language } from '../types';
 
 interface LoginPageProps {
@@ -16,8 +17,8 @@ export function LoginPage({
   errorMessage,
 }: LoginPageProps) {
   const t = TRANSLATIONS[lang];
-  const [email, setEmail] = useState('lemi.dev@safar.gov.et');
-  const [password, setPassword] = useState('SafarPass123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
@@ -48,16 +49,7 @@ export function LoginPage({
               <div className="brand-role">{t.consoleRole}</div>
             </div>
           </div>
-          <select
-            aria-label="Language"
-            value={lang}
-            onChange={(e) => onLangChange(e.target.value as Language)}
-            style={{ padding: '4px 8px', fontSize: '0.8rem' }}
-          >
-            <option value="EN">EN</option>
-            <option value="AM">አማርኛ (AM)</option>
-            <option value="AO">AO</option>
-          </select>
+          <LanguageDropdown value={lang} onChange={onLangChange} variant="standalone" />
         </div>
 
         <h1 style={{ fontSize: '1.25rem', marginBottom: 14 }}>{t.signInTitle}</h1>
@@ -73,6 +65,8 @@ export function LoginPage({
           <input
             id="dev-email"
             type="email"
+            autoComplete="username"
+            placeholder="developer@safar.gov.et"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -83,6 +77,7 @@ export function LoginPage({
           <input
             id="dev-pass"
             type="password"
+            autoComplete="current-password"
             required
             minLength={6}
             value={password}
@@ -93,10 +88,25 @@ export function LoginPage({
           type="submit"
           className="btn btn-primary"
           disabled={submitting}
-          style={{ width: '100%', justifyContent: 'center' }}
+          style={{ width: '100%', justifyContent: 'center', marginTop: 4 }}
         >
           {submitting ? t.signingIn : t.signInButton}
         </button>
+        <div
+          className="mono"
+          style={{
+            marginTop: 14,
+            paddingTop: 12,
+            borderTop: '1px solid var(--border)',
+            fontSize: '0.73rem',
+            color: 'var(--ink-muted)',
+            display: 'flex',
+            justifyContent: 'space-between',
+          }}
+        >
+          <span>{t.roleLabel}</span>
+          <span>{t.shortcutsHint}</span>
+        </div>
       </form>
     </div>
   );
