@@ -1,0 +1,450 @@
+/* Dedicated styles for AuditLogsPage (isolated from index.css) */
+.aud-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.aud-page .page-header {
+  margin-bottom: 0;
+  padding-bottom: 16px;
+}
+
+.aud-header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.aud-shield-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(15, 92, 83, 0.42) 0%, rgba(20, 184, 166, 0.16) 100%);
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  color: var(--safar-teal-bright);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 24px rgba(45, 212, 191, 0.12);
+}
+
+.aud-export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* Filters Card */
+.aud-filters-card {
+  padding: 16px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.aud-filters-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.aud-filters-title svg {
+  color: var(--ink-secondary);
+}
+
+.aud-filter-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr 0.9fr 0.9fr auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.aud-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.aud-field label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.aud-field input,
+.aud-field select {
+  width: 100%;
+  height: 38px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-family: inherit;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.aud-field input:focus,
+.aud-field select:focus {
+  outline: none;
+  border-color: var(--safar-teal-bright);
+  box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.16);
+}
+
+.aud-apply-btn {
+  height: 38px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  font-size: 0.84rem;
+  font-weight: 700;
+  border-radius: 8px;
+}
+
+/* Stream Table Card */
+.aud-table-card {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.aud-table-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.aud-table-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.aud-table-title svg {
+  color: var(--ink-secondary);
+}
+
+.aud-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: rgba(16, 185, 129, 0.13);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: #34D399;
+}
+
+.aud-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #10B981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
+}
+
+.aud-table-scroll {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.aud-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 820px;
+}
+
+.aud-table th {
+  text-align: left;
+  padding: 12px 18px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.25);
+}
+
+.aud-table td {
+  padding: 14px 18px;
+  font-size: 0.84rem;
+  color: var(--ink);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.aud-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.aud-table tbody tr:hover td {
+  background: rgba(148, 163, 184, 0.05);
+}
+
+.aud-id {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+/* Action Semantic Pill Badges */
+.aud-action-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.aud-action-pill.blue {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #38BDF8;
+}
+
+.aud-action-pill.teal {
+  background: rgba(20, 184, 166, 0.15);
+  border-color: rgba(45, 212, 191, 0.35);
+  color: #2DD4BF;
+}
+
+.aud-action-pill.red {
+  background: rgba(248, 113, 113, 0.14);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #F87171;
+}
+
+.aud-action-pill.amber {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #FBBF24;
+}
+
+.aud-entity-type {
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 0.86rem;
+}
+
+.aud-entity-id {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.aud-role-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: rgba(100, 116, 139, 0.18);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #CBD5E1;
+  white-space: nowrap;
+}
+
+.aud-channel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.83rem;
+  color: var(--ink-secondary);
+}
+
+.aud-channel svg {
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.aud-inspect-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 120ms ease, color 120ms ease, background-color 120ms ease;
+}
+
+.aud-inspect-btn:hover {
+  border-color: var(--safar-teal-bright);
+  color: var(--safar-teal-bright);
+}
+
+/* Table Footer & Pagination */
+.aud-table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 20px;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  flex-wrap: wrap;
+}
+
+.aud-pagination {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.aud-page-btn {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.aud-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.aud-page-btn.active {
+  background: #14B8A6;
+  border-color: #2DD4BF;
+  color: #042F2E;
+  font-weight: 800;
+}
+
+@media (max-width: 1120px) {
+  .aud-filter-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .aud-filter-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Light Mode Contrast Refinements */
+[data-theme='light'] .aud-shield-badge {
+  background: #CCFBF1;
+  border-color: #5EEAD4;
+  color: #0F766E;
+  box-shadow: none;
+}
+
+[data-theme='light'] .aud-filters-card,
+[data-theme='light'] .aud-table-card {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme='light'] .aud-field input,
+[data-theme='light'] .aud-field select {
+  background: #F8FAFC;
+  border-color: #CBD5E1;
+}
+
+[data-theme='light'] .aud-table th,
+[data-theme='light'] .aud-table-footer {
+  background: #EDF2F7;
+  border-color: #CBD5E1;
+}
+
+[data-theme='light'] .aud-live-pill {
+  background: #DCFCE7;
+  border-color: #86EFAC;
+  color: #15803D;
+}
+
+[data-theme='light'] .aud-action-pill.blue {
+  background: #E0F2FE;
+  border-color: #7DD3FC;
+  color: #0369A1;
+}
+
+[data-theme='light'] .aud-action-pill.teal {
+  background: #CCFBF1;
+  border-color: #5EEAD4;
+  color: #0F766E;
+}
+
+[data-theme='light'] .aud-action-pill.red {
+  background: #FEE2E2;
+  border-color: #FCA5A5;
+  color: #B91C1C;
+}
+
+[data-theme='light'] .aud-action-pill.amber {
+  background: #FEF3C7;
+  border-color: #FCD34D;
+  color: #B45309;
+}
+
+[data-theme='light'] .aud-role-pill {
+  background: #E2E8F0;
+  border-color: #CBD5E1;
+  color: #334155;
+}
+
+[data-theme='light'] .aud-inspect-btn {
+  background: #F8FAFC;
+  border-color: #CBD5E1;
+}
+[data-theme='light'] .aud-inspect-btn:hover {
+  background: #E6F4F1;
+  border-color: #0F766E;
+  color: #0F5C53;
+}
+
+[data-theme='light'] .aud-page-btn.active {
+  background: #0F766E;
+  border-color: #0F5C53;
+  color: #FFFFFF;
+}

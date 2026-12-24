@@ -6,6 +6,7 @@ import {
   verifyGatewayWebhook,
 } from '../api/system.api';
 import { TRANSLATIONS } from '../i18n/translations';
+import { CustomSelect } from '../components/CustomSelect';
 import type {
   Language,
   SeatLockSweepResult,
@@ -143,7 +144,7 @@ export function WorkbenchPage({ lang }: { lang: Language }) {
             <h2 style={{ fontSize: '1rem' }}>{t.workbench.sweepCardTitle}</h2>
             <span className="badge badge-locked">10m TTL Cron</span>
           </div>
-          <p style={{ fontSize: '0.84rem', color: '#475569', marginBottom: 14 }}>
+          <p style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)', marginBottom: 14 }}>
             Manually triggers <span className="mono">expireStaleSeatLocks()</span> to release expired seat holds and write an audited <span className="mono">DEVELOPER_SEAT_LOCK_SWEEP_TRIGGERED</span> event.
           </p>
           <button
@@ -234,14 +235,16 @@ export function WorkbenchPage({ lang }: { lang: Language }) {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: 10 }}>
               <div className="form-group">
                 <label htmlFor="wb-provider">Provider</label>
-                <select
+                <CustomSelect
                   id="wb-provider"
+                  ariaLabel="Provider"
                   value={provider}
-                  onChange={(e) => setProvider(e.target.value as 'TELEBIRR' | 'CBE_BIRR')}
-                >
-                  <option value="TELEBIRR">TELEBIRR</option>
-                  <option value="CBE_BIRR">CBE_BIRR</option>
-                </select>
+                  onChange={(val) => setProvider(val as 'TELEBIRR' | 'CBE_BIRR')}
+                  options={[
+                    { value: 'TELEBIRR', label: 'TELEBIRR' },
+                    { value: 'CBE_BIRR', label: 'CBE_BIRR' },
+                  ]}
+                />
               </div>
               <div className="form-group">
                 <label htmlFor="wb-sig">Optional Signature (leave blank to auto-sign)</label>
@@ -302,27 +305,19 @@ export function WorkbenchPage({ lang }: { lang: Language }) {
             </button>
           </div>
           {smsOutbox.length === 0 ? (
-            <p style={{ fontSize: '0.84rem', color: '#64748B' }}>
+            <p style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
               No simulated SMS messages dispatched yet in this server process. Trigger a *842# booking or webhook confirmation to inspect localized EN/AM/AO receipts here.
             </p>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: 360, overflowY: 'auto' }}>
               {smsOutbox.map((sms) => (
-                <div
-                  key={sms.providerMessageId}
-                  style={{
-                    border: '1px solid var(--safar-border)',
-                    borderRadius: 8,
-                    padding: 12,
-                    background: '#F8FAFC',
-                  }}
-                >
+                <div key={sms.providerMessageId} className="sub-tile">
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
                     <span className="mono" style={{ fontSize: '0.8rem', fontWeight: 700 }}>{sms.to}</span>
                     <span className="badge badge-boarding">{sms.lang}</span>
                   </div>
                   <p style={{ fontSize: '0.84rem', marginBottom: 4 }}>{sms.message}</p>
-                  <div className="mono" style={{ fontSize: '0.72rem', color: '#64748B' }}>
+                  <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--ink-muted)' }}>
                     {sms.providerMessageId} · {new Date(sms.sentAt).toLocaleString()}
                   </div>
                 </div>
