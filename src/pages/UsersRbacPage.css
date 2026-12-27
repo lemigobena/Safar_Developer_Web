@@ -1,0 +1,413 @@
+/* Dedicated styles for UsersRbacPage (isolated from index.css) */
+.rbac-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.rbac-page .page-header {
+  margin-bottom: 0;
+  padding-bottom: 16px;
+}
+
+.rbac-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rbac-verified-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #10B981;
+  flex-shrink: 0;
+}
+
+.rbac-provision-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  border-radius: 8px;
+}
+
+/* Search & Role Filter Card */
+.rbac-filter-card {
+  padding: 18px 22px;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 18px;
+  align-items: end;
+}
+
+.rbac-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.rbac-field label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.rbac-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.rbac-search-icon {
+  position: absolute;
+  left: 13px;
+  color: var(--ink-muted);
+  pointer-events: none;
+  display: inline-flex;
+}
+
+.rbac-field input,
+.rbac-field select {
+  width: 100%;
+  height: 42px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-family: inherit;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.rbac-field input {
+  padding: 0 14px 0 38px;
+}
+
+.rbac-field select {
+  padding: 0 14px;
+}
+
+.rbac-field input:focus,
+.rbac-field select:focus {
+  outline: none;
+  border-color: var(--safar-teal-bright);
+  box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.16);
+}
+
+/* Directory Table Card */
+.rbac-table-card {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.rbac-table-head {
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.rbac-table-scroll {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.rbac-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 780px;
+}
+
+.rbac-table th {
+  text-align: left;
+  padding: 12px 22px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.22);
+}
+
+.rbac-table td {
+  padding: 16px 22px;
+  font-size: 0.86rem;
+  color: var(--ink);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.rbac-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.rbac-table tbody tr:hover td {
+  background: rgba(148, 163, 184, 0.05);
+}
+
+/* Account Identity Cell */
+.rbac-user-cell {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.rbac-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 0.76rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  letter-spacing: 0.02em;
+}
+
+.rbac-avatar.teal {
+  background: rgba(15, 118, 110, 0.35);
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  color: #5EEAD4;
+}
+
+.rbac-avatar.olive {
+  background: rgba(77, 124, 15, 0.36);
+  border: 1px solid rgba(132, 204, 22, 0.35);
+  color: #BEF264;
+}
+
+.rbac-avatar.violet {
+  background: rgba(109, 40, 217, 0.36);
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  color: #DDD6FE;
+}
+
+.rbac-avatar.blue {
+  background: rgba(3, 105, 161, 0.36);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #BAE6FD;
+}
+
+.rbac-user-name {
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 0.88rem;
+  line-height: 1.25;
+}
+
+.rbac-user-email {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+/* Role Pill */
+.rbac-role-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: rgba(14, 116, 144, 0.24);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  color: #38BDF8;
+  white-space: nowrap;
+}
+
+/* Status Pills */
+.rbac-status-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rbac-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.rbac-status-pill.active {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.32);
+  color: #34D399;
+}
+
+.rbac-status-pill.suspended {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #F87171;
+}
+
+.rbac-status-pill.locked {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #FBBF24;
+}
+
+.rbac-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+/* Action Buttons */
+.rbac-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rbac-suspend-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 7px;
+  border: 1px solid rgba(248, 113, 113, 0.42);
+  background: rgba(239, 68, 68, 0.1);
+  color: #F87171;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.rbac-suspend-btn:hover {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.65);
+}
+
+.rbac-activate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 7px;
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  background: rgba(16, 185, 129, 0.1);
+  color: #34D399;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.rbac-activate-btn:hover {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.65);
+}
+
+@media (max-width: 780px) {
+  .rbac-filter-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Light Mode Contrast Refinements */
+[data-theme='light'] .rbac-filter-card,
+[data-theme='light'] .rbac-table-card {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme='light'] .rbac-field input,
+[data-theme='light'] .rbac-field select {
+  background: #F8FAFC;
+  border-color: #CBD5E1;
+}
+
+[data-theme='light'] .rbac-table th {
+  background: #EDF2F7;
+  border-color: #CBD5E1;
+}
+
+[data-theme='light'] .rbac-avatar.teal {
+  background: #CCFBF1;
+  border-color: #5EEAD4;
+  color: #0F766E;
+}
+
+[data-theme='light'] .rbac-avatar.olive {
+  background: #ECFCCB;
+  border-color: #BEF264;
+  color: #3F6212;
+}
+
+[data-theme='light'] .rbac-avatar.violet {
+  background: #EDE9FE;
+  border-color: #C4B5FD;
+  color: #5B21B6;
+}
+
+[data-theme='light'] .rbac-avatar.blue {
+  background: #E0F2FE;
+  border-color: #7DD3FC;
+  color: #0369A1;
+}
+
+[data-theme='light'] .rbac-role-pill {
+  background: #E0F2FE;
+  border-color: #7DD3FC;
+  color: #0369A1;
+}
+
+[data-theme='light'] .rbac-status-pill.active {
+  background: #DCFCE7;
+  border-color: #86EFAC;
+  color: #15803D;
+}
+
+[data-theme='light'] .rbac-status-pill.suspended {
+  background: #FEE2E2;
+  border-color: #FCA5A5;
+  color: #B91C1C;
+}
+
+[data-theme='light'] .rbac-status-pill.locked {
+  background: #FEF3C7;
+  border-color: #FCD34D;
+  color: #B45309;
+}
+
+[data-theme='light'] .rbac-suspend-btn {
+  background: #FEF2F2;
+  border-color: #FCA5A5;
+  color: #B91C1C;
+}
+
+[data-theme='light'] .rbac-suspend-btn:hover {
+  background: #FEE2E2;
+  border-color: #EF4444;
+}
+
+[data-theme='light'] .rbac-activate-btn {
+  background: #ECFDF5;
+  border-color: #6EE7B7;
+  color: #047857;
+}

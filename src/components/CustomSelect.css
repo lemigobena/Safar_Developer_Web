@@ -1,0 +1,236 @@
+.cselect {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.cselect-trigger {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-canvas);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+}
+
+.cselect-trigger:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+}
+
+.cselect-trigger:focus-visible,
+.cselect.open .cselect-trigger {
+  outline: none;
+  border-color: var(--safar-teal-bright);
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.14);
+}
+
+.cselect-trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cselect.compact .cselect-trigger {
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: 0.82rem;
+}
+
+.cselect-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cselect-value.placeholder {
+  color: var(--ink-muted);
+}
+
+.cselect-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.cselect-caret {
+  color: var(--ink-muted);
+  flex-shrink: 0;
+  transition: transform 160ms ease, color 140ms ease;
+}
+
+.cselect.open .cselect-caret {
+  transform: rotate(180deg);
+  color: var(--safar-teal-bright);
+}
+
+.cselect-menu {
+  position: fixed;
+  z-index: 9999;
+  max-height: 264px;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.44), 0 0 0 1px rgba(45, 212, 191, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: cselect-in 120ms ease-out;
+}
+
+.cselect-menu::-webkit-scrollbar {
+  width: 6px;
+}
+
+.cselect-menu::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+@keyframes cselect-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cselect-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.cselect-option:hover,
+.cselect-option.focused {
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--ink);
+}
+
+.cselect-option.selected {
+  background: rgba(45, 212, 191, 0.12);
+  border-color: rgba(45, 212, 191, 0.34);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.cselect-option-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cselect-option.selected .cselect-badge {
+  background: rgba(45, 212, 191, 0.18);
+  border-color: rgba(45, 212, 191, 0.45);
+  color: var(--safar-teal-bright);
+}
+
+.cselect-check {
+  color: var(--safar-teal-bright);
+  flex-shrink: 0;
+}
+
+/* Light mode polish */
+[data-theme='light'] .cselect-trigger {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+[data-theme='light'] .cselect-trigger:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+[data-theme='light'] .cselect-trigger:focus-visible,
+[data-theme='light'] .cselect.open .cselect-trigger {
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+}
+
+[data-theme='light'] .cselect.open .cselect-caret,
+[data-theme='light'] .cselect-check {
+  color: #0f766e;
+}
+
+[data-theme='light'] .cselect-badge {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #475569;
+}
+
+[data-theme='light'] .cselect-menu {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme='light'] .cselect-option {
+  color: #334155;
+}
+
+[data-theme='light'] .cselect-option:hover,
+[data-theme='light'] .cselect-option.focused {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+[data-theme='light'] .cselect-option.selected {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+  color: #0f172a;
+}
+
+[data-theme='light'] .cselect-option.selected .cselect-badge {
+  background: #ccfbf1;
+  border-color: #5eead4;
+  color: #0f766e;
+}

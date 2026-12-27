@@ -1,5 +1,86 @@
-import { MOCK_DEVELOPER } from './client';
+import type { DeveloperUser } from '../types';
+import {
+  ApiClientError,
+  apiRequest,
+  clearStoredSession,
+  getStoredToken,
+  getStoredUserRaw,
+  setStoredSession,
+} from './client';
 
-export function loginDeveloper(email: string) {
-  return { ...MOCK_DEVELOPER, email: email || MOCK_DEVELOPER.email };
+export interface DeveloperAuthSession {
+  user: DeveloperUser;
+  mode: 'live';
+}
+
+export function restoreDeveloperSession(): DeveloperAuthSession | null {
+  const token = getStoredToken();
+  const rawUser = getStoredUserRaw();
+  if (!token || !rawUser || token === 'offline-fallback-token') {
+    if (token === 'offline-fallback-token') {
+      clearStoredSession();
+    }
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(rawUser) as DeveloperUser;
+    return {
+      user: parsed,
+      mode: 'live',
+    };
+  } catch {
+    clearStoredSession();
+    return null;
+  }
+}
+
+export async function loginDeveloper(
+  email: string,
+  password: string,
+): Promise<DeveloperAuthSession> {
+  const { data } = await apiRequest<{
+    token: string;
+    role: string;
+    user: DeveloperUser;
+  }>('/auth/developer/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password, channel: 'Web' }),
+  });
+  setStoredSession(data.token, JSON.stringify(data.user));
+  return { user: data.user, mode: 'live' };
+}
+
+export async function fetchDeveloperProfile(): Promise<DeveloperAuthSession | null> {
+  const token = getStoredToken();
+  if (!token || token === 'offline-fallback-token') {
+    clearStoredSession();
+    return null;
+  }
+  try {
+    const { data } = await apiRequest<{ role: string; user: DeveloperUser }>('/auth/me');
+    if (data.role !== 'DEVELOPER') {
+      clearStoredSession();
+      return null;
+    }
+    setStoredSession(token, JSON.stringify(data.user));
+    return { user: data.user, mode: 'live' };
+  } catch (err) {
+    if (err instanceof ApiClientError && (err.status === 401 || err.status === 403)) {
+      clearStoredSession();
+      return null;
+    }
+    return restoreDeveloperSession();
+  }
+}
+
+export async function logoutDeveloper(): Promise<void> {
+  const token = getStoredToken();
+  if (token) {
+    try {
+      await apiRequest('/auth/logout', { method: 'POST' });
+    } catch {
+      // Clear local session even if server is already unreachable.
+    }
+  }
+  clearStoredSession();
 }

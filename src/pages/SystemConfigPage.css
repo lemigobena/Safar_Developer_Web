@@ -1,0 +1,452 @@
+/* Dedicated styles for SystemConfigPage (isolated from index.css) */
+.cfg-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.cfg-page .page-header {
+  margin-bottom: 0;
+  padding-bottom: 16px;
+}
+
+.cfg-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cfg-unsaved-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: #FBBF24;
+}
+
+.cfg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+
+.cfg-card {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cfg-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.26);
+}
+
+.cfg-card-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+}
+
+.cfg-card-icon.teal {
+  background: rgba(20, 184, 166, 0.14);
+  border-color: rgba(45, 212, 191, 0.32);
+  color: #2DD4BF;
+}
+
+.cfg-card-icon.blue {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.32);
+  color: #38BDF8;
+}
+
+.cfg-card-icon.violet {
+  background: rgba(167, 139, 250, 0.14);
+  border-color: rgba(167, 139, 250, 0.32);
+  color: #A78BFA;
+}
+
+.cfg-card-icon.amber {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(251, 191, 36, 0.32);
+  color: #FBBF24;
+}
+
+.cfg-card-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.cfg-card-sub {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.cfg-card-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+.cfg-fields-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.cfg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cfg-field.span-2 {
+  grid-column: 1 / -1;
+}
+
+.cfg-field label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.cfg-field input,
+.cfg-field select {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-family: inherit;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.cfg-field input:focus,
+.cfg-field select:focus {
+  outline: none;
+  border-color: var(--safar-teal-bright);
+  box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.16);
+}
+
+.cfg-field.full {
+  grid-column: 1 / -1;
+}
+
+.cfg-cors-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.cfg-cors-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.cfg-cors-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(45, 212, 191, 0.45);
+  background: rgba(45, 212, 191, 0.14);
+  color: var(--safar-teal-bright);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.cfg-cors-add-btn:hover:not(:disabled) {
+  background: rgba(45, 212, 191, 0.24);
+  border-color: var(--safar-teal-bright);
+}
+
+.cfg-cors-add-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cfg-cors-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.cfg-cors-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(15, 23, 42, 0.4);
+  color: var(--ink);
+  font-size: 0.76rem;
+}
+
+.cfg-cors-chip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.cfg-cors-chip button:hover {
+  background: rgba(248, 113, 113, 0.18);
+  color: #FCA5A5;
+}
+
+.cfg-cors-error {
+  font-size: 0.74rem;
+  color: #FCA5A5;
+  margin-top: 2px;
+}
+
+.cfg-cors-empty {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+/* Feature Toggles */
+.cfg-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.cfg-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.24);
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.cfg-toggle-row:hover {
+  border-color: var(--border-strong);
+}
+
+.cfg-toggle-row.danger-active {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.cfg-toggle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cfg-toggle-name {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cfg-toggle-desc {
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+}
+
+.cfg-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 140ms ease;
+}
+
+.cfg-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  transition: transform 140ms ease;
+}
+
+.cfg-switch:checked {
+  background: var(--safar-teal-bright);
+}
+
+.cfg-switch:checked::after {
+  transform: translateX(18px);
+}
+
+.cfg-switch.warn:checked {
+  background: #F59E0B;
+}
+
+/* Sticky Save Footer Bar */
+.cfg-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+}
+
+.cfg-footer-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.cfg-footer-hint {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  opacity: 0.85;
+}
+
+@media (max-width: 1080px) {
+  .cfg-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .cfg-fields-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Light Mode Refinements */
+[data-theme='light'] .cfg-card,
+[data-theme='light'] .cfg-footer-bar {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme='light'] .cfg-card-head {
+  background: #EDF2F7;
+  border-color: #CBD5E1;
+}
+
+[data-theme='light'] .cfg-card-icon.teal {
+  background: #CCFBF1;
+  border-color: #5EEAD4;
+  color: #0F766E;
+}
+
+[data-theme='light'] .cfg-card-icon.blue {
+  background: #E0F2FE;
+  border-color: #7DD3FC;
+  color: #0369A1;
+}
+
+[data-theme='light'] .cfg-card-icon.violet {
+  background: #EDE9FE;
+  border-color: #C4B5FD;
+  color: #6D28D9;
+}
+
+[data-theme='light'] .cfg-card-icon.amber {
+  background: #FEF3C7;
+  border-color: #FCD34D;
+  color: #B45309;
+}
+
+[data-theme='light'] .cfg-field input,
+[data-theme='light'] .cfg-field select {
+  background: #F8FAFC;
+  border-color: #CBD5E1;
+}
+
+[data-theme='light'] .cfg-toggle-row {
+  background: #F8FAFC;
+  border-color: #CBD5E1;
+}
+
+[data-theme='light'] .cfg-unsaved-pill {
+  background: #FEF3C7;
+  border-color: #FCD34D;
+  color: #B45309;
+}
+
+[data-theme='light'] .cfg-cors-add-btn {
+  background: #CCFBF1;
+  border-color: #5EEAD4;
+  color: #0F766E;
+}
+
+[data-theme='light'] .cfg-cors-add-btn:hover:not(:disabled) {
+  background: #99F6E4;
+  border-color: #0F766E;
+}
+
+[data-theme='light'] .cfg-cors-chip {
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+  color: #0F172A;
+}
+
+[data-theme='light'] .cfg-cors-chip button:hover {
+  background: #FEE2E2;
+  color: #DC2626;
+}
+
+[data-theme='light'] .cfg-cors-error {
+  color: #DC2626;
+}

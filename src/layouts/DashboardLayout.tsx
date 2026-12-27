@@ -1,26 +1,76 @@
+import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
+import { CommandPalette } from '../components/CommandPalette';
 import { Navbar } from '../components/Navbar';
 import { Sidebar } from '../components/Sidebar';
-import type { Language } from '../types';
+import type { Language, ThemeMode } from '../types';
 
 export function DashboardLayout({
   devName,
+  mode,
   lang,
   onLangChange,
   onLogout,
+  theme,
+  onToggleTheme,
 }: {
   devName: string;
+  mode: 'live' | 'fallback';
   lang: Language;
   onLangChange: (lang: Language) => void;
   onLogout: () => void;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
 }) {
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   return (
     <div className="app-shell">
-      <Sidebar />
+      <Sidebar
+        lang={lang}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+      />
       <div className="main-col">
-        <Navbar devName={devName} lang={lang} onLangChange={onLangChange} onLogout={onLogout} />
-        <main className="page-content"><Outlet /></main>
+        <Navbar
+          devName={devName}
+          mode={mode}
+          lang={lang}
+          onLangChange={onLangChange}
+          onLogout={onLogout}
+          onOpenPalette={() => setCmdOpen(true)}
+          theme={theme}
+          onToggleTheme={onToggleTheme}
+          onOpenMobileMenu={() => setMobileMenuOpen((prev) => !prev)}
+        />
+        <main className="page-content">
+          <div className="page-inner">
+            <Outlet />
+          </div>
+        </main>
       </div>
+
+      <CommandPalette
+        lang={lang}
+        open={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        theme={theme}
+        onToggleTheme={onToggleTheme}
+        onLangChange={onLangChange}
+        onLogout={onLogout}
+      />
     </div>
   );
 }
