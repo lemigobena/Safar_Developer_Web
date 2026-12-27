@@ -119,11 +119,20 @@ function notify() {
 
 export async function syncServiceTargetsFromBackend(): Promise<ManagedTargetInfo[]> {
   const { data } = await apiRequest<{ services: ManagedTargetInfo[] }>('/developers/services');
-  targetsState = data.services.map((item) => ({
+  const next = data.services.map((item) => ({
     ...item,
     logSourceId: item.logSourceId as LogSourceId | null,
   }));
-  notify();
+  const changed =
+    next.length !== targetsState.length ||
+    next.some((item, idx) => {
+      const prev = targetsState[idx];
+      return !prev || prev.id !== item.id || prev.status !== item.status || prev.updatedAt !== item.updatedAt;
+    });
+  if (changed) {
+    targetsState = next;
+    notify();
+  }
   return targetsState;
 }
 

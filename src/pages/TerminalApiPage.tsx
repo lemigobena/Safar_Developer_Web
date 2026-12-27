@@ -116,7 +116,7 @@ export function TerminalApiPage({ lang }: { lang: Language }) {
     return () => {
       cancelled = true;
     };
-  }, [targets]);
+  }, []);
 
   // Realtime polling of real Backend HTTP request logs & DB counts every 3s
   useEffect(() => {
