@@ -21,13 +21,13 @@
   width: 52px;
   height: 52px;
   border-radius: 14px;
-  background: linear-gradient(135deg, rgba(15, 92, 83, 0.42) 0%, rgba(20, 184, 166, 0.16) 100%);
-  border: 1px solid rgba(45, 212, 191, 0.35);
+  background: linear-gradient(135deg, rgba(15, 92, 83, 0.42) 0%, rgba(20, 125, 112, 0.16) 100%);
+  border: 1px solid rgba(204, 245, 232, 0.35);
   color: var(--safar-teal-bright);
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  box-shadow: 0 0 24px rgba(45, 212, 191, 0.12);
+  box-shadow: 0 0 24px rgba(204, 245, 232, 0.12);
 }
 
 .aud-export-btn {
@@ -98,7 +98,7 @@
 .aud-field select:focus {
   outline: none;
   border-color: var(--safar-teal-bright);
-  box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.16);
+  box-shadow: 0 0 0 2px rgba(204, 245, 232, 0.16);
 }
 
 .aud-apply-btn {
@@ -152,17 +152,17 @@
   border-radius: 999px;
   font-size: 0.74rem;
   font-weight: 600;
-  background: rgba(16, 185, 129, 0.13);
-  border: 1px solid rgba(52, 211, 153, 0.35);
-  color: #34D399;
+  background: rgba(20, 125, 112, 0.13);
+  border: 1px solid rgba(204, 245, 232, 0.35);
+  color: var(--safar-teal-tint);
 }
 
 .aud-live-dot {
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: #10B981;
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
+  background: var(--safar-teal-hover);
+  box-shadow: 0 0 8px rgba(20, 125, 112, 0.75);
 }
 
 .aud-table-scroll {
@@ -225,15 +225,15 @@
 }
 
 .aud-action-pill.blue {
-  background: rgba(56, 189, 248, 0.14);
-  border-color: rgba(56, 189, 248, 0.35);
-  color: #38BDF8;
+  background: rgba(20, 125, 112, 0.14);
+  border-color: rgba(20, 125, 112, 0.35);
+  color: var(--safar-teal-hover);
 }
 
 .aud-action-pill.teal {
-  background: rgba(20, 184, 166, 0.15);
-  border-color: rgba(45, 212, 191, 0.35);
-  color: #2DD4BF;
+  background: rgba(20, 125, 112, 0.15);
+  border-color: rgba(204, 245, 232, 0.35);
+  color: var(--safar-teal-tint);
 }
 
 .aud-action-pill.red {
@@ -352,8 +352,8 @@
 }
 
 .aud-page-btn.active {
-  background: #14B8A6;
-  border-color: #2DD4BF;
+  background: var(--safar-teal-hover);
+  border-color: var(--safar-teal-tint);
   color: #042F2E;
   font-weight: 800;
 }
@@ -372,9 +372,9 @@
 
 /* Light Mode Contrast Refinements */
 [data-theme='light'] .aud-shield-badge {
-  background: #CCFBF1;
-  border-color: #5EEAD4;
-  color: #0F766E;
+  background: var(--safar-teal-tint);
+  border-color: var(--safar-teal-tint);
+  color: var(--safar-teal);
   box-shadow: none;
 }
 
@@ -404,15 +404,15 @@
 }
 
 [data-theme='light'] .aud-action-pill.blue {
-  background: #E0F2FE;
-  border-color: #7DD3FC;
-  color: #0369A1;
+  background: var(--safar-teal-soft);
+  border-color: var(--safar-teal-tint);
+  color: var(--safar-teal-dark);
 }
 
 [data-theme='light'] .aud-action-pill.teal {
-  background: #CCFBF1;
-  border-color: #5EEAD4;
-  color: #0F766E;
+  background: var(--safar-teal-tint);
+  border-color: var(--safar-teal-tint);
+  color: var(--safar-teal);
 }
 
 [data-theme='light'] .aud-action-pill.red {
@@ -438,13 +438,13 @@
   border-color: #CBD5E1;
 }
 [data-theme='light'] .aud-inspect-btn:hover {
-  background: #E6F4F1;
-  border-color: #0F766E;
+  background: var(--safar-teal-soft);
+  border-color: var(--safar-teal);
   color: #0F5C53;
 }
 
 [data-theme='light'] .aud-page-btn.active {
-  background: #0F766E;
+  background: var(--safar-teal);
   border-color: #0F5C53;
   color: #FFFFFF;
 }

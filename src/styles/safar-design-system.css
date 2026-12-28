@@ -1,0 +1,688 @@
+/* ==========================================================================
+   SAFAR Unified Web Design System
+   Shared byte-for-byte across all 5 SAFAR web portals:
+   Developer, FederalManager, RegionalManager, StationManager, StationOperator
+   ========================================================================== */
+
+:root {
+  /* Canonical brand tokens */
+  --safar-teal: #0f5c53;
+  --safar-teal-dark: #0a463f;
+  --safar-teal-hover: #147d70;
+  --safar-teal-tint: #ccf5e8;
+  --safar-teal-soft: #e6f7f2;
+
+  /* Unified font stack */
+  --sf-font-sans: "Inter", "Noto Sans Ethiopic", system-ui, -apple-system, sans-serif;
+  --sf-font-mono: "JetBrains Mono", "Noto Sans Ethiopic", ui-monospace, monospace;
+
+  /* Unified typographic scale */
+  --sf-text-page-title: 1.5rem;      /* 24px */
+  --sf-text-page-subtitle: 0.875rem; /* 14px */
+  --sf-text-section-title: 1rem;     /* 16px */
+  --sf-text-body: 0.875rem;          /* 14px */
+  --sf-text-label: 0.8125rem;        /* 13px */
+  --sf-text-meta: 0.75rem;           /* 12px */
+  --sf-text-kpi: 1.75rem;            /* 28px */
+
+  /* Unified sidebar geometry & typography */
+  --sf-sidebar-width: 256px;
+  --sf-text-brand: 1.125rem;         /* 18px */
+  --sf-text-brand-role: 0.75rem;     /* 12px */
+  --sf-text-nav-section: 0.6875rem;  /* 11px */
+  --sf-text-nav-item: 0.875rem;      /* 14px */
+  --sf-text-nav-badge: 0.6875rem;    /* 11px */
+}
+
+/* Enforce identical font family & smoothing across every web portal */
+html,
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--sf-font-sans);
+}
+
+code,
+pre,
+.mono,
+.font-mono {
+  font-family: var(--sf-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+body {
+  font-size: var(--sf-text-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Enforce identical heading, subtitle, section & KPI sizes across all 5 repos */
+.page-title {
+  font-family: var(--sf-font-sans);
+  font-size: var(--sf-text-page-title);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.page-subtitle {
+  font-family: var(--sf-font-sans);
+  font-size: var(--sf-text-page-subtitle);
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.section-title,
+.panel-title,
+.table-card-title {
+  font-family: var(--sf-font-sans);
+  font-size: var(--sf-text-section-title);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.section-subtitle,
+.panel-subtitle,
+.table-card-subtitle {
+  font-size: var(--sf-text-label);
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.kpi-label {
+  font-size: var(--sf-text-label);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.kpi-value {
+  font-size: var(--sf-text-kpi);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Standardize Regional Manager Tailwind utility headings when inside main portal content */
+.sf-portal-main h1 {
+  font-family: var(--sf-font-sans);
+  font-size: var(--sf-text-page-title);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+/* ==========================================================================
+   Unified App Shell & Signature Deep Safar Teal Sidebar
+   ========================================================================== */
+.sf-shell {
+  display: grid;
+  grid-template-columns: var(--sf-sidebar-width) minmax(0, 1fr);
+  min-height: 100dvh;
+  width: 100%;
+}
+
+.sf-shell-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100dvh;
+}
+
+/* Shared override for legacy .app-shell containers so geometry matches 1:1 */
+.app-shell {
+  grid-template-columns: var(--sf-sidebar-width) minmax(0, 1fr);
+}
+
+.sf-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  width: var(--sf-sidebar-width);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 14px 16px;
+  background: linear-gradient(180deg, #ffffff 0%, #f4fbf9 64%, var(--safar-teal-soft, #e6f7f2) 100%);
+  color: #334155;
+  border-right: 1px solid #d5e5e1;
+  box-shadow: 2px 0 18px rgba(15, 92, 83, 0.06);
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 30;
+  font-family: var(--sf-font-sans);
+}
+
+.sf-sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sf-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(15, 92, 83, 0.22);
+  border-radius: 999px;
+}
+
+/* Top brand lockup */
+.sf-sb-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 6px 8px 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #e2eeea;
+  flex-shrink: 0;
+}
+
+.sf-sb-logo-box {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--safar-teal-dark, #0a463f) 0%, var(--safar-teal, #0f5c53) 55%, var(--safar-teal-hover, #147d70) 100%);
+  border: 1px solid rgba(20, 125, 112, 0.25);
+  box-shadow: 0 6px 16px rgba(15, 92, 83, 0.22);
+}
+
+.sf-sb-brand-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sf-sb-brand-name {
+  font-size: var(--sf-text-brand);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--safar-teal-dark, #0a463f);
+}
+
+.sf-sb-brand-role {
+  font-size: var(--sf-text-brand-role);
+  font-weight: 500;
+  line-height: 1.25;
+  color: #5b6d6b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Section headers */
+.sf-sb-section {
+  font-size: var(--sf-text-nav-section);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #647b78;
+  text-align: left;
+  padding: 14px 4px 6px;
+  line-height: 1.2;
+}
+
+/* Nav list & links */
+.sf-sb-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.sf-sb-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: var(--sf-text-nav-item);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  color: #3f5552;
+  border: 1px solid transparent;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.sf-sb-link-inner {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.sf-sb-link-inner > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sf-sb-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #5b726f;
+  transition: color 160ms ease, transform 160ms ease;
+}
+
+.sf-sb-link:hover {
+  background: rgba(15, 92, 83, 0.05);
+  color: var(--safar-teal-dark, #0a463f);
+  transform: translateX(2px);
+}
+
+.sf-sb-link:hover .sf-sb-icon {
+  color: var(--safar-teal, #0f5c53);
+}
+
+.sf-sb-link:focus,
+.sf-sb-link:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.sf-sb-link.active {
+  background: var(--safar-teal-soft, #e6f7f2);
+  color: var(--safar-teal-dark, #0a463f);
+  font-weight: 600;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.sf-sb-link.active::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 11px;
+  bottom: 11px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--safar-teal, #0f5c53);
+}
+
+.sf-sb-link.active .sf-sb-icon {
+  color: var(--safar-teal, #0f5c53);
+}
+
+/* Badges */
+.sf-sb-badge {
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--sf-text-nav-badge);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  background: var(--safar-teal, #0f5c53);
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.sf-sb-badge-alert {
+  background: #dc2626;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.28);
+}
+
+/* Unified Footer */
+.sf-sb-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid #dceae6;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.sf-sb-status-card {
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #d5e5e1;
+  box-shadow: 0 2px 8px rgba(15, 92, 83, 0.05);
+}
+
+.sf-sb-status-label {
+  font-size: var(--sf-text-nav-section);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #647b78;
+  margin-bottom: 4px;
+}
+
+.sf-sb-status-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--sf-text-label);
+  font-weight: 600;
+  color: var(--safar-teal-dark, #0a463f);
+}
+
+.sf-sb-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--safar-teal-hover, #147d70);
+  box-shadow: 0 0 0 3px var(--safar-teal-tint, #ccf5e8);
+  flex-shrink: 0;
+}
+
+.sf-sb-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+  background: #ffffff;
+  border: 1px solid #d5e5e1;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+a.sf-sb-account:hover,
+a.sf-sb-account.active {
+  background: var(--safar-teal-tint, #ccf5e8);
+  border-color: rgba(15, 92, 83, 0.24);
+}
+
+.sf-sb-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--safar-teal, #0f5c53);
+  color: #ffffff;
+}
+
+.sf-sb-account-meta {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.sf-sb-account-name {
+  font-size: var(--sf-text-label);
+  font-weight: 600;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sf-sb-account-role {
+  font-size: 0.71875rem;
+  font-weight: 400;
+  color: #5b6d6b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sf-sb-signout {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid #cbdcd8;
+  background: #ffffff;
+  color: var(--safar-teal-dark, #0a463f);
+  font-family: var(--sf-font-sans);
+  font-size: var(--sf-text-label);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.sf-sb-signout:hover {
+  background: transparent;
+  border-color: #f87171;
+  color: #dc2626;
+}
+
+/* Mobile backdrop for drawer mode (Developer Web) */
+.sf-sidebar-backdrop {
+  display: none;
+}
+
+/* Print hides unified sidebar cleanly */
+@media print {
+  .sf-sidebar,
+  .sf-sidebar-backdrop {
+    display: none !important;
+  }
+  .sf-shell,
+  .app-shell {
+    display: block !important;
+  }
+}
+
+/* Vertical stacked brand logo inside sidebar */
+.sf-sb-brand.sf-sb-brand-vertical {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 6px 8px 18px;
+}
+
+.sf-sb-logo-vertical {
+  width: 136px;
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Developer Web / System Admin dark-mode sidebar */
+[data-theme='dark'] .sf-sidebar {
+  background: linear-gradient(180deg, #0f1623 0%, #0d1520 64%, #0b191a 100%);
+  color: #cbd5e1;
+  border-right-color: #1e293b;
+  box-shadow: 2px 0 22px rgba(2, 6, 23, 0.45);
+}
+
+[data-theme='dark'] .sf-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(204, 245, 232, 0.18);
+}
+
+[data-theme='dark'] .sf-sb-brand {
+  border-bottom-color: #1e293b;
+}
+
+[data-theme='dark'] .sf-sb-brand-name {
+  color: #f1f5f9;
+}
+
+[data-theme='dark'] .sf-sb-brand-role {
+  color: #94a3b8;
+}
+
+[data-theme='dark'] .sf-sb-section {
+  color: #64748b;
+}
+
+[data-theme='dark'] .sf-sb-link {
+  color: #cbd5e1;
+}
+
+[data-theme='dark'] .sf-sb-icon {
+  color: #94a3b8;
+}
+
+[data-theme='dark'] .sf-sb-link:hover {
+  background: rgba(20, 125, 112, 0.16);
+  color: #f1f5f9;
+}
+
+[data-theme='dark'] .sf-sb-link:hover .sf-sb-icon {
+  color: var(--safar-teal-tint, #ccf5e8);
+}
+
+[data-theme='dark'] .sf-sb-link.active {
+  background: rgba(20, 125, 112, 0.24);
+  color: #ffffff;
+}
+
+[data-theme='dark'] .sf-sb-link.active::before {
+  background: var(--safar-teal-tint, #ccf5e8);
+}
+
+[data-theme='dark'] .sf-sb-link.active .sf-sb-icon {
+  color: var(--safar-teal-tint, #ccf5e8);
+}
+
+[data-theme='dark'] .sf-sb-footer {
+  border-top-color: #1e293b;
+}
+
+[data-theme='dark'] .sf-sb-status-card,
+[data-theme='dark'] .sf-sb-account {
+  background: #161f31;
+  border-color: #243247;
+  box-shadow: none;
+}
+
+[data-theme='dark'] a.sf-sb-account:hover,
+[data-theme='dark'] a.sf-sb-account.active {
+  background: rgba(20, 125, 112, 0.22);
+  border-color: rgba(204, 245, 232, 0.3);
+}
+
+[data-theme='dark'] .sf-sb-avatar {
+  background: var(--safar-teal-hover, #147d70);
+  color: #ffffff;
+}
+
+[data-theme='dark'] .sf-sb-account-name {
+  color: #f1f5f9;
+}
+
+[data-theme='dark'] .sf-sb-account-role {
+  color: #94a3b8;
+}
+
+[data-theme='dark'] .sf-sb-signout {
+  background: #161f31;
+  border-color: #2b3a52;
+  color: #e2e8f0;
+}
+
+[data-theme='dark'] .sf-sb-signout:hover {
+  background: transparent;
+  border-color: #fca5a5;
+  color: #fca5a5;
+}
+
+@media (max-width: 820px) {
+  .sf-sidebar:not(.sf-sb-drawer) .sf-sb-brand.sf-sb-brand-vertical {
+    flex-direction: row;
+    justify-content: flex-start;
+  }
+
+  .sf-sidebar:not(.sf-sb-drawer) .sf-sb-logo-vertical {
+    width: 68px;
+  }
+}
+
+/* Responsive behavior */
+@media (max-width: 960px) {
+  .sf-sidebar.sf-sb-drawer {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--sf-sidebar-width);
+    z-index: 60;
+    transform: translateX(-100%);
+    transition: transform 200ms ease;
+  }
+
+  .sf-sidebar.sf-sb-drawer.open {
+    transform: translateX(0);
+  }
+
+  .sf-sidebar-backdrop.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 20, 18, 0.56);
+    backdrop-filter: blur(2px);
+    z-index: 50;
+  }
+}
+
+@media (max-width: 820px) {
+  .app-shell,
+  .sf-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .sf-sidebar:not(.sf-sb-drawer) {
+    position: static;
+    width: 100%;
+    height: auto;
+    padding: 12px 14px;
+    border-right: none;
+    border-bottom: 1px solid rgba(204, 245, 232, 0.14);
+  }
+
+  .sf-sidebar:not(.sf-sb-drawer) .sf-sb-brand {
+    padding: 0 4px 10px;
+    margin-bottom: 8px;
+  }
+
+  .sf-sidebar:not(.sf-sb-drawer) .sf-sb-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 6px;
+  }
+
+  .sf-sidebar:not(.sf-sb-drawer) .sf-sb-link {
+    flex-shrink: 0;
+    min-height: 38px;
+  }
+
+  .sf-sidebar:not(.sf-sb-drawer) .sf-sb-link.active::before {
+    display: none;
+  }
+
+  .sf-sidebar:not(.sf-sb-drawer) .sf-sb-footer {
+    display: none;
+  }
+}

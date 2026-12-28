@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { DEV_AUDIT_PREVIEW, fetchAuditLogs } from '../api/audit.api';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { fetchAuditLogs, type AuditQueryFilters } from '../api/audit.api';
 import { readStorage, writeStorage } from '../utils/storage';
 import { TRANSLATIONS } from '../i18n/translations';
-import { CustomSelect } from '../components/CustomSelect';
+import { CustomSelect, type SelectOption } from '../components/CustomSelect';
 import type { AuditLogEntry, Language } from '../types';
 import './AuditLogsPage.css';
 import '../components/FilterBar.css';
@@ -16,6 +17,73 @@ const ROLE_OPTIONS = [
   'DRIVER',
   'PASSENGER',
   'SYSTEM',
+  'USSD_GUEST',
+];
+
+const ENTITY_OPTIONS = [
+  'Developer',
+  'FederalManager',
+  'RegionalManager',
+  'StationManager',
+  'StationOperator',
+  'Driver',
+  'Passenger',
+  'Trip',
+  'Reservation',
+  'Payment',
+  'Approval',
+  'DriverSettlement',
+  'Route',
+  'Station',
+  'Vehicle',
+  'SystemConfig',
+  'Job',
+  'Service',
+];
+
+const CHANNEL_OPTIONS = ['Web', 'Mobile', 'USSD', 'WalkIn', 'System', 'Cron'];
+
+const KNOWN_ACTIONS = [
+  'ACCOUNT_LOCKOUT_CLEARED',
+  'ACCOUNT_STATUS_TOGGLED',
+  'APPROVE_DEPARTURE',
+  'CORRIDOR_CAPACITY_REVIEWED',
+  'DEMAND_SPLIT_CHECKED',
+  'DEVELOPER_CONFIG_UPDATED',
+  'DEVELOPER_LOGGED_IN',
+  'DEVELOPER_LOGGED_OUT',
+  'DEVELOPER_SEAT_LOCK_SWEEP_TRIGGERED',
+  'DRIVER_SETTLEMENT_PAID',
+  'FEDERAL_MANAGER_PROVISIONED',
+  'FLAGGED_DEPARTURE_REVIEWED',
+  'OPERATOR_SHIFT_ASSIGNED',
+  'PASSENGER_LOGGED_IN',
+  'PASSENGER_LOGIN_FAILED',
+  'PASSENGER_REGISTERED',
+  'PAYMENT_CONFIRMED',
+  'PAYMENT_INITIATED',
+  'PAYMENT_LATE_REFUND_PENDING',
+  'PAYMENT_METHOD_BLOCKED',
+  'REGIONAL_MANAGER_PROVISIONED',
+  'REGIONAL_STATION_AUDITED',
+  'REJECT_DEPARTURE',
+  'RESERVATION_CONFIRMED',
+  'RESERVATION_EXPIRED',
+  'RESERVATION_HELD',
+  'RESERVATION_RELEASED',
+  'ROUTE_CORRIDOR_VERIFIED',
+  'STATION_MANAGER_PROVISIONED',
+  'SYSTEM_ADMIN_ACCOUNT_DEACTIVATED',
+  'SYSTEM_ADMIN_ACCOUNT_DELETED',
+  'SYSTEM_ADMIN_CREATED',
+  'SYSTEM_ADMIN_PASSWORD_CHANGED',
+  'TRIP_ANNOUNCED',
+  'TRIP_ARRIVED',
+  'TRIP_DELAY_RECORDED',
+  'TRIP_DEPARTED',
+  'TRIP_REQUEST_CREATED',
+  'UPDATE_OFFICIAL_FARE',
+  'WALKIN_RESERVATION_CREATED',
 ];
 
 function getActionTone(action: string): 'blue' | 'teal' | 'red' | 'amber' {
@@ -23,16 +91,31 @@ function getActionTone(action: string): 'blue' | 'teal' | 'red' | 'amber' {
   if (
     upper.includes('FAILED') ||
     upper.includes('LOCKED') ||
+    upper.includes('BLOCKED') ||
     upper.includes('FLAG') ||
     upper.includes('DELETE') ||
-    upper.includes('REJECT')
+    upper.includes('REJECT') ||
+    upper.includes('DEACTIVATED')
   ) {
     return 'red';
   }
-  if (upper.includes('APPROVE') || upper.includes('PROVISION') || upper.includes('PAID')) {
+  if (
+    upper.includes('APPROVE') ||
+    upper.includes('CREATED') ||
+    upper.includes('PROVISION') ||
+    upper.includes('PAID') ||
+    upper.includes('CONFIRMED') ||
+    upper.includes('UNLOCK') ||
+    upper.includes('CLEARED')
+  ) {
     return 'teal';
   }
-  if (upper.includes('DEVELOPER') || upper.includes('CONFIG') || upper.includes('SWEEP')) {
+  if (
+    upper.includes('DEVELOPER') ||
+    upper.includes('CONFIG') ||
+    upper.includes('SWEEP') ||
+    upper.includes('TOGGLED')
+  ) {
     return 'amber';
   }
   return 'blue';
@@ -77,14 +160,6 @@ function ChannelIcon({ channel }: { channel: string }) {
   );
 }
 
-function FilterIcon({ size = 16 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
-    </svg>
-  );
-}
-
 function downloadBlob(filename: string, mime: string, content: string): void {
   const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
@@ -95,242 +170,245 @@ function downloadBlob(filename: string, mime: string, content: string): void {
   URL.revokeObjectURL(url);
 }
 
-const AUDIT_FILTERS_KEY = 'safar_dev_audit_filters';
+const AUDIT_FILTERS_KEY = 'safar_admin_audit_filters_v3';
+
+type SeverityFilter = '' | 'error' | 'warning' | 'success' | 'info';
+type DatePreset = 'all' | '1h' | 'today' | '7d' | '30d' | 'custom';
 
 interface PersistedAuditFilters {
+  search: string;
   action: string;
-  role: string;
-  entity: string;
+  entityScope: string; // '', 'entity:X', 'role:X', or 'channel:X'
+  severity: SeverityFilter;
+  sort: 'desc' | 'asc';
+  limit: number;
   from: string;
   to: string;
-  preset: 'all' | 'today' | '7d' | '30d';
+  preset: DatePreset;
 }
+
+const DEFAULT_AUDIT_FILTERS: PersistedAuditFilters = {
+  search: '',
+  action: '',
+  entityScope: '',
+  severity: '',
+  sort: 'desc',
+  limit: 25,
+  from: '',
+  to: '',
+  preset: 'all',
+};
+
+const PRESET_LABELS: Record<DatePreset, string> = {
+  all: 'All time',
+  '1h': 'Last 1h',
+  today: 'Today',
+  '7d': 'Last 7d',
+  '30d': 'Last 30d',
+  custom: 'Custom',
+};
 
 export function AuditLogsPage({ lang }: { lang: Language }) {
   const t = TRANSLATIONS[lang];
   const drawerRef = useRef<HTMLDialogElement>(null);
+  const tvRef = useRef<HTMLDivElement>(null);
 
-  const [savedFilters] = useState<PersistedAuditFilters>(() => {
+  const [saved] = useState<PersistedAuditFilters>(() => {
     const raw = readStorage<Partial<PersistedAuditFilters>>(AUDIT_FILTERS_KEY, {});
-    return {
-      action: typeof raw.action === 'string' ? raw.action : '',
-      role: typeof raw.role === 'string' ? raw.role : '',
-      entity: typeof raw.entity === 'string' ? raw.entity : '',
-      from: typeof raw.from === 'string' ? raw.from : '',
-      to: typeof raw.to === 'string' ? raw.to : '',
-      preset:
-        raw.preset === 'today' || raw.preset === '7d' || raw.preset === '30d'
-          ? raw.preset
-          : 'all',
-    };
+    return { ...DEFAULT_AUDIT_FILTERS, ...raw };
   });
 
-  const [items, setItems] = useState<AuditLogEntry[]>(DEV_AUDIT_PREVIEW);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [hasMore, setHasMore] = useState(false);
-  const [loading, setLoading] = useState(false);
-
-  const [actionFilter, setActionFilter] = useState(savedFilters.action);
-  const [roleFilter, setRoleFilter] = useState(savedFilters.role);
-  const [entityFilter, setEntityFilter] = useState(savedFilters.entity);
-  const [fromDate, setFromDate] = useState(savedFilters.from);
-  const [toDate, setToDate] = useState(savedFilters.to);
-  const [datePreset, setDatePreset] = useState<'all' | 'today' | '7d' | '30d'>(
-    savedFilters.preset,
+  const [search, setSearch] = useState(saved.search);
+  const [actionFilter, setActionFilter] = useState(saved.action);
+  const [entityScope, setEntityScope] = useState(saved.entityScope);
+  const [severityFilter, setSeverityFilter] = useState<SeverityFilter>(saved.severity);
+  const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>(saved.sort);
+  const [limit, setLimit] = useState<number>(saved.limit);
+  const [fromDate, setFromDate] = useState(saved.from);
+  const [toDate, setToDate] = useState(saved.to);
+  const [datePreset, setDatePreset] = useState<DatePreset>(saved.preset);
+  const [oneHourSinceIso, setOneHourSinceIso] = useState<string>(() =>
+    new Date(Date.now() - 3600_000).toISOString(),
   );
+  const [tvOpen, setTvOpen] = useState(false);
   const [selectedEntry, setSelectedEntry] = useState<AuditLogEntry | null>(null);
 
   useEffect(() => {
     writeStorage<PersistedAuditFilters>(AUDIT_FILTERS_KEY, {
+      search,
       action: actionFilter,
-      role: roleFilter,
-      entity: entityFilter,
+      entityScope,
+      severity: severityFilter,
+      sort: sortOrder,
+      limit,
       from: fromDate,
       to: toDate,
       preset: datePreset,
     });
-  }, [actionFilter, roleFilter, entityFilter, fromDate, toDate, datePreset]);
+  }, [search, actionFilter, entityScope, severityFilter, sortOrder, limit, fromDate, toDate, datePreset]);
 
   useEffect(() => {
-    let cancelled = false;
-    const payload = {
-      limit: 25,
-      ...(savedFilters.action.trim() ? { action: savedFilters.action.trim() } : {}),
-      ...(savedFilters.role ? { actorRole: savedFilters.role } : {}),
-      ...(savedFilters.entity.trim() ? { entityType: savedFilters.entity.trim() } : {}),
-      ...(savedFilters.from
-        ? { from: new Date(`${savedFilters.from}T00:00:00.000Z`).toISOString() }
-        : {}),
-      ...(savedFilters.to
-        ? { to: new Date(`${savedFilters.to}T23:59:59.999Z`).toISOString() }
-        : {}),
-    };
-    void fetchAuditLogs(payload).then((res) => {
-      if (!cancelled) {
-        setItems(res.items);
-        setNextCursor(res.nextCursor);
-        setHasMore(res.hasMore);
+    if (!tvOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (
+        tvRef.current &&
+        !tvRef.current.contains(target) &&
+        !target.closest('[data-cselect-menu="true"]')
+      ) {
+        setTvOpen(false);
       }
-    });
-    return () => {
-      cancelled = true;
     };
-  }, [savedFilters]);
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, [tvOpen]);
 
-  const applyWithValues = async (
-    next: {
-      action: string;
-      role: string;
-      entity: string;
-      from: string;
-      to: string;
-    },
-    cursor?: string,
-  ) => {
-    setLoading(true);
-    try {
-      const payload = {
-        limit: 25,
-        ...(cursor ? { cursor } : {}),
-        ...(next.action.trim() ? { action: next.action.trim() } : {}),
-        ...(next.role ? { actorRole: next.role } : {}),
-        ...(next.entity.trim() ? { entityType: next.entity.trim() } : {}),
-        ...(next.from ? { from: new Date(`${next.from}T00:00:00.000Z`).toISOString() } : {}),
-        ...(next.to ? { to: new Date(`${next.to}T23:59:59.999Z`).toISOString() } : {}),
-      };
-      const res = await fetchAuditLogs(payload);
-      setItems((prev) => (cursor ? [...prev, ...res.items] : res.items));
-      setNextCursor(res.nextCursor);
-      setHasMore(res.hasMore);
-    } finally {
-      setLoading(false);
+  const queryFilters = useMemo<AuditQueryFilters>(() => {
+    const f: AuditQueryFilters = {
+      limit,
+      sort: sortOrder,
+    };
+    if (search.trim()) f.search = search.trim();
+    if (actionFilter) f.action = actionFilter;
+    if (entityScope.startsWith('entity:')) f.entityType = entityScope.slice(7);
+    if (entityScope.startsWith('role:')) f.actorRole = entityScope.slice(5);
+    if (entityScope.startsWith('channel:')) f.channel = entityScope.slice(8);
+    if (severityFilter) f.severity = severityFilter;
+    if (datePreset === '1h') {
+      f.from = oneHourSinceIso;
+    } else if (fromDate) {
+      f.from = new Date(`${fromDate}T00:00:00.000Z`).toISOString();
     }
-  };
+    if (toDate && datePreset !== '1h') {
+      f.to = new Date(`${toDate}T23:59:59.999Z`).toISOString();
+    }
+    return f;
+  }, [
+    limit,
+    sortOrder,
+    search,
+    actionFilter,
+    entityScope,
+    severityFilter,
+    datePreset,
+    oneHourSinceIso,
+    fromDate,
+    toDate,
+  ]);
 
-  const handleApplyFilters = async (e: FormEvent) => {
-    e.preventDefault();
-    await applyWithValues({
-      action: actionFilter,
-      role: roleFilter,
-      entity: entityFilter,
-      from: fromDate,
-      to: toDate,
-    });
-  };
+  const { data } = useQuery({
+    queryKey: ['audit-logs', queryFilters],
+    queryFn: () => fetchAuditLogs(queryFilters),
+    refetchInterval: 1000,
+    placeholderData: keepPreviousData,
+  });
 
-  const handleResetFilters = async () => {
-    setActionFilter('');
-    setRoleFilter('');
-    setEntityFilter('');
-    setFromDate('');
-    setToDate('');
-    setDatePreset('all');
-    await applyWithValues({ action: '', role: '', entity: '', from: '', to: '' });
-  };
+  const items = useMemo(() => data?.items ?? [], [data?.items]);
+  const total = data?.total ?? items.length;
+  const hasMore = data?.hasMore ?? false;
 
-  const handlePreset = async (preset: 'all' | 'today' | '7d' | '30d') => {
+  const actionOptions = useMemo(() => {
+    const set = new Set<string>(KNOWN_ACTIONS);
+    for (const item of items) {
+      if (item.action) set.add(item.action);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [items]);
+
+  const entitySelectOptions = useMemo<SelectOption[]>(
+    () => [
+      { value: '', label: 'All Entities' },
+      ...ENTITY_OPTIONS.map((ent) => ({
+        value: `entity:${ent}`,
+        label: t.auditEntities[ent] ?? ent,
+        group: 'Entities',
+      })),
+      ...ROLE_OPTIONS.map((r) => ({
+        value: `role:${r}`,
+        label: t.roles[r] ?? r,
+        group: 'Roles',
+      })),
+      ...CHANNEL_OPTIONS.map((ch) => ({
+        value: `channel:${ch}`,
+        label: t.auditChannels[ch] ?? ch,
+        group: 'Channels',
+      })),
+    ],
+    [t.auditEntities, t.roles, t.auditChannels],
+  );
+
+  const handlePresetChange = (preset: DatePreset) => {
     setDatePreset(preset);
     const now = new Date();
     const fmt = (d: Date) => d.toISOString().slice(0, 10);
-    let nextFrom = '';
-    let nextTo = '';
-    if (preset === 'today') {
-      nextFrom = fmt(now);
-      nextTo = fmt(now);
+    if (preset === 'all') {
+      setFromDate('');
+      setToDate('');
+    } else if (preset === '1h') {
+      setFromDate('');
+      setToDate('');
+      setOneHourSinceIso(new Date(Date.now() - 3600_000).toISOString());
+    } else if (preset === 'today') {
+      setFromDate(fmt(now));
+      setToDate(fmt(now));
     } else if (preset === '7d') {
       const d = new Date(now);
       d.setDate(d.getDate() - 7);
-      nextFrom = fmt(d);
-      nextTo = fmt(now);
+      setFromDate(fmt(d));
+      setToDate(fmt(now));
     } else if (preset === '30d') {
       const d = new Date(now);
       d.setDate(d.getDate() - 30);
-      nextFrom = fmt(d);
-      nextTo = fmt(now);
+      setFromDate(fmt(d));
+      setToDate(fmt(now));
     }
-    setFromDate(nextFrom);
-    setToDate(nextTo);
-    await applyWithValues({
-      action: actionFilter,
-      role: roleFilter,
-      entity: entityFilter,
-      from: nextFrom,
-      to: nextTo,
-    });
+    // For 'custom', keep existing dates and let user edit inline inside the popover.
   };
 
-  const handleLoadMore = async () => {
-    if (!nextCursor) return;
-    await applyWithValues(
-      {
-        action: actionFilter,
-        role: roleFilter,
-        entity: entityFilter,
-        from: fromDate,
-        to: toDate,
-      },
-      nextCursor,
-    );
+  const handleResetFilters = () => {
+    setSearch('');
+    setActionFilter('');
+    setEntityScope('');
+    setSeverityFilter('');
+    setSortOrder('desc');
+    setLimit(25);
+    setFromDate('');
+    setToDate('');
+    setDatePreset('all');
   };
 
-  const activeChips: { key: string; label: string; value: string; onClear: () => void }[] = [];
-  if (actionFilter.trim()) {
+  const activeChips: Array<{ key: string; label: string; value: string; onClear: () => void }> = [];
+  if (search.trim()) activeChips.push({ key: 'search', label: 'Search', value: search.trim(), onClear: () => setSearch('') });
+  if (actionFilter) activeChips.push({ key: 'action', label: 'Action', value: t.auditActions[actionFilter] ?? actionFilter, onClear: () => setActionFilter('') });
+  if (severityFilter) activeChips.push({ key: 'severity', label: 'Outcome', value: severityFilter, onClear: () => setSeverityFilter('') });
+  if (entityScope) {
+    const [kind, val] = entityScope.split(':');
+    const prettyKind = kind === 'role' ? 'Role' : kind === 'channel' ? 'Channel' : 'Entity';
+    const prettyVal =
+      kind === 'role'
+        ? t.roles[val ?? ''] ?? val ?? ''
+        : kind === 'channel'
+          ? t.auditChannels[val ?? ''] ?? val ?? ''
+          : t.auditEntities[val ?? ''] ?? val ?? '';
+    activeChips.push({ key: 'scope', label: prettyKind, value: prettyVal, onClear: () => setEntityScope('') });
+  }
+  if (datePreset !== 'all') {
+    const rangeText =
+      datePreset === 'custom'
+        ? `${fromDate || '…'} → ${toDate || '…'}`
+        : PRESET_LABELS[datePreset];
     activeChips.push({
-      key: 'action',
-      label: t.audit.actionLabel,
-      value: actionFilter.trim(),
-      onClear: () => {
-        setActionFilter('');
-        void applyWithValues({ action: '', role: roleFilter, entity: entityFilter, from: fromDate, to: toDate });
-      },
+      key: 'range',
+      label: 'Time',
+      value: rangeText,
+      onClear: () => handlePresetChange('all'),
     });
   }
-  if (entityFilter.trim()) {
-    activeChips.push({
-      key: 'entity',
-      label: t.audit.entityLabel,
-      value: entityFilter.trim(),
-      onClear: () => {
-        setEntityFilter('');
-        void applyWithValues({ action: actionFilter, role: roleFilter, entity: '', from: fromDate, to: toDate });
-      },
-    });
-  }
-  if (roleFilter) {
-    activeChips.push({
-      key: 'role',
-      label: t.audit.filterRole,
-      value: t.roles[roleFilter] ?? roleFilter,
-      onClear: () => {
-        setRoleFilter('');
-        void applyWithValues({ action: actionFilter, role: '', entity: entityFilter, from: fromDate, to: toDate });
-      },
-    });
-  }
-  if (fromDate) {
-    activeChips.push({
-      key: 'from',
-      label: t.audit.fromLabel,
-      value: fromDate,
-      onClear: () => {
-        setFromDate('');
-        setDatePreset('all');
-        void applyWithValues({ action: actionFilter, role: roleFilter, entity: entityFilter, from: '', to: toDate });
-      },
-    });
-  }
-  if (toDate) {
-    activeChips.push({
-      key: 'to',
-      label: t.audit.toLabel,
-      value: toDate,
-      onClear: () => {
-        setToDate('');
-        setDatePreset('all');
-        void applyWithValues({ action: actionFilter, role: roleFilter, entity: entityFilter, from: fromDate, to: '' });
-      },
-    });
-  }
+
+  const timeViewLabel =
+    datePreset === 'custom' && (fromDate || toDate)
+      ? `${fromDate || '…'}–${toDate || '…'}`
+      : PRESET_LABELS[datePreset];
 
   const handleExportJson = () => {
     downloadBlob(
@@ -360,6 +438,7 @@ export function AuditLogsPage({ lang }: { lang: Language }) {
     drawerRef.current?.showModal();
   };
 
+  const hasNonDefault = activeChips.length > 0 || sortOrder !== 'desc' || limit !== 25;
   const rangeStart = items.length > 0 ? 1 : 0;
 
   return (
@@ -384,11 +463,6 @@ export function AuditLogsPage({ lang }: { lang: Language }) {
             disabled={items.length === 0}
             onClick={handleExportCsv}
           >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
             {t.audit.exportCsv}
           </button>
           <button
@@ -397,176 +471,206 @@ export function AuditLogsPage({ lang }: { lang: Language }) {
             disabled={items.length === 0}
             onClick={handleExportJson}
           >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1" />
-              <path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1" />
-            </svg>
             {t.audit.exportJson}
           </button>
         </div>
       </div>
 
-      {/* Grouped Unified Filters Card */}
-      <form className="card fb-card" onSubmit={handleApplyFilters}>
-        <div className="fb-head">
-          <div className="fb-head-left">
-            <span className="fb-title">
-              <FilterIcon size={14} />
-              {t.audit.filtersTitle}
+      {/* Bare borderless single-row filters (no background card) */}
+      <div className="fb-bare-strip" aria-label="Audit Stream Filters">
+        <div className="fb-bare-row">
+          <div className="fb-bare-search">
+            <span className="fb-input-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
             </span>
-            {activeChips.length > 0 && (
-              <span className="fb-active-count">
-                {activeChips.length} {t.audit.activeWord}
-              </span>
+            <input
+              id="aud-search"
+              className="fb-bare-ctrl search-compact"
+              style={{ width: '100%', paddingLeft: 31, paddingRight: search ? 26 : 10, cursor: 'text' }}
+              placeholder="Search events & payload..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            {search && (
+              <button type="button" className="fb-clear-x" onClick={() => setSearch('')}>
+                ×
+              </button>
             )}
           </div>
-          <div className="fb-head-actions">
+
+          <CustomSelect
+            id="aud-action"
+            ariaLabel="Action"
+            compact
+            inline
+            searchable
+            searchPlaceholder="Search actions..."
+            value={actionFilter}
+            onChange={setActionFilter}
+            options={[
+              { value: '', label: 'All Actions' },
+              ...actionOptions.map((act) => ({
+                value: act,
+                label: t.auditActions[act] ?? act,
+              })),
+            ]}
+          />
+
+          <CustomSelect
+            id="aud-severity"
+            ariaLabel="Severity"
+            compact
+            inline
+            value={severityFilter}
+            onChange={(val) => setSeverityFilter(val as SeverityFilter)}
+            options={[
+              { value: '', label: 'All Outcomes' },
+              { value: 'error', label: 'Errors / Failed' },
+              { value: 'warning', label: 'Warnings / Config' },
+              { value: 'success', label: 'Success / Paid' },
+              { value: 'info', label: 'Info' },
+            ]}
+          />
+
+          {/* Single combined custom dropdown: Entities + Roles + Channels */}
+          <CustomSelect
+            id="aud-entity"
+            ariaLabel="All Entities"
+            compact
+            inline
+            searchable
+            searchPlaceholder="Search entities, roles, channels..."
+            value={entityScope}
+            onChange={setEntityScope}
+            options={entitySelectOptions}
+          />
+
+          {/* Single combined Time & View component (presets + Custom + Sort + Rows) */}
+          <div className="fb-tv-wrap" ref={tvRef}>
             <button
               type="button"
-              className="fb-reset-btn"
-              disabled={loading || activeChips.length === 0}
-              onClick={() => void handleResetFilters()}
+              className={`fb-tv-trigger${tvOpen || datePreset !== 'all' || sortOrder !== 'desc' || limit !== 25 ? ' active' : ''}`}
+              aria-expanded={tvOpen}
+              onClick={() => setTvOpen((prev) => !prev)}
             >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <span>
+                {timeViewLabel} · {sortOrder === 'desc' ? 'Newest' : 'Oldest'} · {limit}
+              </span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+
+            {tvOpen && (
+              <div className="fb-tv-popover" role="dialog" aria-label="Time & View settings">
+                <div className="fb-field">
+                  <label htmlFor="aud-time-preset">Time Range</label>
+                  <CustomSelect
+                    id="aud-time-preset"
+                    ariaLabel="Time Range"
+                    compact
+                    value={datePreset}
+                    onChange={(val) => handlePresetChange(val as DatePreset)}
+                    options={[
+                      { value: 'all', label: 'All time' },
+                      { value: '1h', label: 'Last 1 hour' },
+                      { value: 'today', label: 'Today' },
+                      { value: '7d', label: 'Last 7 days' },
+                      { value: '30d', label: 'Last 30 days' },
+                      { value: 'custom', label: 'Custom' },
+                    ]}
+                  />
+                </div>
+
+                {datePreset === 'custom' && (
+                  <div className="fb-tv-grid">
+                    <div className="fb-field">
+                      <label htmlFor="aud-from">{t.audit.fromLabel}</label>
+                      <input
+                        id="aud-from"
+                        type="date"
+                        className="fb-bare-ctrl"
+                        style={{ cursor: 'text', padding: '0 7px' }}
+                        value={fromDate}
+                        onChange={(e) => setFromDate(e.target.value)}
+                      />
+                    </div>
+                    <div className="fb-field">
+                      <label htmlFor="aud-to">{t.audit.toLabel}</label>
+                      <input
+                        id="aud-to"
+                        type="date"
+                        className="fb-bare-ctrl"
+                        style={{ cursor: 'text', padding: '0 7px' }}
+                        value={toDate}
+                        onChange={(e) => setToDate(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <div className="fb-tv-grid">
+                  <div className="fb-field">
+                    <label htmlFor="aud-sort">Sort Order</label>
+                    <CustomSelect
+                      id="aud-sort"
+                      ariaLabel="Sort Order"
+                      compact
+                      value={sortOrder}
+                      onChange={(val) => setSortOrder(val as 'desc' | 'asc')}
+                      options={[
+                        { value: 'desc', label: 'Newest' },
+                        { value: 'asc', label: 'Oldest' },
+                      ]}
+                    />
+                  </div>
+
+                  <div className="fb-field">
+                    <label htmlFor="aud-limit">Rows</label>
+                    <CustomSelect
+                      id="aud-limit"
+                      ariaLabel="Rows"
+                      compact
+                      value={String(limit)}
+                      onChange={(val) => setLimit(Number(val))}
+                      options={[
+                        { value: '25', label: '25 rows' },
+                        { value: '50', label: '50 rows' },
+                        { value: '100', label: '100 rows' },
+                      ]}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={() => setTvOpen(false)}
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {hasNonDefault && (
+            <button type="button" className="fb-reset-btn" onClick={handleResetFilters}>
               {t.audit.resetBtn}
             </button>
-            <button type="submit" className="btn btn-primary fb-apply-btn" disabled={loading}>
-              <FilterIcon size={13} />
-              {t.audit.applyFilters}
-            </button>
-          </div>
-        </div>
-
-        <div className="fb-body">
-          {/* Group 1: Event Criteria (Action, Entity, Actor Role together) */}
-          <div className="fb-group grow">
-            <div className="fb-group-head">
-              <span className="fb-group-label">{t.audit.groupEvent}</span>
-            </div>
-            <div className="fb-fields-row cols-3">
-              <div className="fb-field">
-                <label htmlFor="aud-action">{t.audit.actionLabel}</label>
-                <div className="fb-input-wrap">
-                  <input
-                    id="aud-action"
-                    className={`fb-input${actionFilter ? ' has-clear' : ''}`}
-                    placeholder={t.audit.filterAction}
-                    value={actionFilter}
-                    onChange={(e) => setActionFilter(e.target.value)}
-                  />
-                  {actionFilter && (
-                    <button
-                      type="button"
-                      className="fb-clear-x"
-                      aria-label={t.audit.clearWord}
-                      onClick={() => setActionFilter('')}
-                    >
-                      ×
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className="fb-field">
-                <label htmlFor="aud-entity">{t.audit.entityLabel}</label>
-                <div className="fb-input-wrap">
-                  <input
-                    id="aud-entity"
-                    className={`fb-input${entityFilter ? ' has-clear' : ''}`}
-                    placeholder={t.audit.filterEntity}
-                    value={entityFilter}
-                    onChange={(e) => setEntityFilter(e.target.value)}
-                  />
-                  {entityFilter && (
-                    <button
-                      type="button"
-                      className="fb-clear-x"
-                      aria-label={t.audit.clearWord}
-                      onClick={() => setEntityFilter('')}
-                    >
-                      ×
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className="fb-field">
-                <label htmlFor="aud-role">{t.audit.filterRole}</label>
-                <CustomSelect
-                  id="aud-role"
-                  ariaLabel={t.audit.filterRole}
-                  compact
-                  value={roleFilter}
-                  onChange={setRoleFilter}
-                  options={[
-                    { value: '', label: t.audit.allRoles },
-                    ...ROLE_OPTIONS.map((r) => ({
-                      value: r,
-                      label: t.roles[r] ?? r,
-                    })),
-                  ]}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Group 2: Time Range (From, To & Quick Presets together) */}
-          <div className="fb-group time">
-            <div className="fb-group-head">
-              <span className="fb-group-label">{t.audit.groupTime}</span>
-              <div className="fb-preset-row">
-                {(
-                  [
-                    { key: 'all', label: t.audit.presetAll },
-                    { key: 'today', label: t.audit.presetToday },
-                    { key: '7d', label: t.audit.preset7d },
-                    { key: '30d', label: t.audit.preset30d },
-                  ] as const
-                ).map((p) => (
-                  <button
-                    key={p.key}
-                    type="button"
-                    className={`fb-preset-btn${datePreset === p.key ? ' active' : ''}`}
-                    onClick={() => void handlePreset(p.key)}
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="fb-fields-row cols-2">
-              <div className="fb-field">
-                <label htmlFor="aud-from">{t.audit.fromLabel}</label>
-                <input
-                  id="aud-from"
-                  type="date"
-                  className="fb-input"
-                  value={fromDate}
-                  onChange={(e) => {
-                    setFromDate(e.target.value);
-                    setDatePreset('all');
-                  }}
-                />
-              </div>
-
-              <div className="fb-field">
-                <label htmlFor="aud-to">{t.audit.toLabel}</label>
-                <input
-                  id="aud-to"
-                  type="date"
-                  className="fb-input"
-                  value={toDate}
-                  onChange={(e) => {
-                    setToDate(e.target.value);
-                    setDatePreset('all');
-                  }}
-                />
-              </div>
-            </div>
-          </div>
+          )}
         </div>
 
         {activeChips.length > 0 && (
-          <div className="fb-chips-row">
+          <div className="fb-bare-chips">
             {activeChips.map((chip) => (
               <span key={chip.key} className="fb-chip">
                 <strong>{chip.label}:</strong> {chip.value}
@@ -577,13 +681,13 @@ export function AuditLogsPage({ lang }: { lang: Language }) {
             ))}
           </div>
         )}
-      </form>
+      </div>
 
       {/* Immutable Audit Stream Card */}
       <section className="card aud-table-card" aria-labelledby="dev-aud-cap">
         <div className="aud-table-head">
           <div id="dev-aud-cap" className="aud-table-title">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <line x1="8" y1="6" x2="21" y2="6" />
               <line x1="8" y1="12" x2="21" y2="12" />
               <line x1="8" y1="18" x2="21" y2="18" />
@@ -592,13 +696,13 @@ export function AuditLogsPage({ lang }: { lang: Language }) {
               <line x1="3" y1="18" x2="3.01" y2="18" />
             </svg>
             <span>
-              {t.audit.tableCaption} ({items.length})
+              {t.audit.tableCaption} ({items.length} / {total})
             </span>
           </div>
 
           <span className="aud-live-pill">
             <span className="aud-live-dot" aria-hidden="true" />
-            {t.audit.liveUpdates}
+            Live · 1s
           </span>
         </div>
 
@@ -658,7 +762,7 @@ export function AuditLogsPage({ lang }: { lang: Language }) {
                         className="aud-inspect-btn"
                         onClick={() => openDrawer(e)}
                       >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                           <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                           <circle cx="12" cy="12" r="3" />
                         </svg>
@@ -674,39 +778,18 @@ export function AuditLogsPage({ lang }: { lang: Language }) {
 
         <div className="aud-table-footer">
           <span>
-            {t.audit.showingPrefix} {rangeStart}–{items.length} {t.audit.ofWord} {items.length}{' '}
+            {t.audit.showingPrefix} {rangeStart}–{items.length} {t.audit.ofWord} {total}{' '}
             {t.audit.entriesSuffix}
           </span>
-
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-            {hasMore && (
-              <button
-                type="button"
-                className="btn btn-outline btn-sm"
-                disabled={loading}
-                onClick={() => void handleLoadMore()}
-              >
-                {t.audit.loadMore}
-              </button>
-            )}
-            <div className="aud-pagination" aria-label="Pagination">
-              <button type="button" className="aud-page-btn" disabled aria-label="Previous page">
-                ‹
-              </button>
-              <button type="button" className="aud-page-btn active" aria-current="page">
-                1
-              </button>
-              <button
-                type="button"
-                className="aud-page-btn"
-                disabled={!hasMore || loading}
-                onClick={() => void handleLoadMore()}
-                aria-label="Next page"
-              >
-                ›
-              </button>
-            </div>
-          </div>
+          {hasMore && limit < 100 && (
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => setLimit((prev) => Math.min(100, prev + 25))}
+            >
+              Show More (+25)
+            </button>
+          )}
         </div>
       </section>
 

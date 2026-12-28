@@ -51,12 +51,13 @@ export function CommandPalette({
   const t = TRANSLATIONS[lang];
 
   const commands: CommandItem[] = [
-    { id: 'nav-diag', group: t.palette.navigateGroup, label: t.nav.diagnostics, hint: '/', shortcut: 'G D', run: () => navigate('/') },
-    { id: 'nav-term', group: t.palette.navigateGroup, label: t.nav.terminal, hint: '/terminal', shortcut: 'G T', run: () => navigate('/terminal') },
-    { id: 'nav-users', group: t.palette.navigateGroup, label: t.nav.accounts, hint: '/users', shortcut: 'G U', run: () => navigate('/users') },
+    { id: 'nav-diag', group: t.palette.navigateGroup, label: t.nav.diagnostics, hint: '/', shortcut: 'G O', run: () => navigate('/') },
+    { id: 'nav-services', group: t.palette.navigateGroup, label: t.nav.services, hint: '/services', shortcut: 'G S', run: () => navigate('/services') },
     { id: 'nav-gw', group: t.palette.navigateGroup, label: t.nav.gateways, hint: '/gateways', shortcut: 'G G', run: () => navigate('/gateways') },
     { id: 'nav-audit', group: t.palette.navigateGroup, label: t.nav.audit, hint: '/audit', shortcut: 'G A', run: () => navigate('/audit') },
+    { id: 'nav-users', group: t.palette.navigateGroup, label: t.nav.accounts, hint: '/users', shortcut: 'G U', run: () => navigate('/users') },
     { id: 'nav-cfg', group: t.palette.navigateGroup, label: t.nav.config, hint: '/config', shortcut: 'G C', run: () => navigate('/config') },
+    { id: 'nav-profile', group: t.palette.navigateGroup, label: t.nav.profile, hint: '/profile', shortcut: 'G P', run: () => navigate('/profile') },
     {
       id: 'pref-theme',
       group: t.palette.preferencesGroup,
@@ -114,7 +115,7 @@ export function CommandPalette({
       className="cmd-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label="Developer Command Palette"
+      aria-label="System Admin Command Palette"
       onClick={closeAndReset}
     >
       <div className="cmd-modal" onClick={(e) => e.stopPropagation()}>

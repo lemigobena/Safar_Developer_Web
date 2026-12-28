@@ -4,30 +4,19 @@ import { LanguageDropdown } from './LanguageDropdown';
 import type { Language, ThemeMode } from '../types';
 
 interface NavbarProps {
-  devName: string;
   mode: 'live' | 'fallback';
   lang: Language;
   onLangChange: (lang: Language) => void;
-  onLogout: () => void;
   onOpenPalette: () => void;
   theme: ThemeMode;
   onToggleTheme: () => void;
   onOpenMobileMenu: () => void;
 }
 
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'DV';
-  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
-  return `${parts[0]![0] ?? ''}${parts[parts.length - 1]![0] ?? ''}`.toUpperCase();
-}
-
 export function Navbar({
-  devName,
   mode,
   lang,
   onLangChange,
-  onLogout,
   onOpenPalette,
   theme,
   onToggleTheme,
@@ -38,12 +27,12 @@ export function Navbar({
 
   const routeTitles: Record<string, string> = {
     '/': t.nav.diagnostics,
-    '/terminal': t.nav.terminal,
+    '/services': t.nav.services,
     '/gateways': t.nav.gateways,
     '/audit': t.nav.audit,
     '/users': t.nav.accounts,
     '/config': t.nav.config,
-    '/workbench': t.nav.workbench,
+    '/profile': t.nav.profile,
   };
   const currentTitle = routeTitles[pathname] ?? t.consoleRole;
 
@@ -109,15 +98,6 @@ export function Navbar({
 
           <LanguageDropdown value={lang} onChange={onLangChange} variant="topbar" />
         </div>
-
-        <div className="avatar-chip">
-          <span className="avatar-circle">{getInitials(devName)}</span>
-          <span className="avatar-name">{t.names[devName] ?? devName}</span>
-        </div>
-
-        <button type="button" className="btn-ghost-light" onClick={onLogout}>
-          {t.signOut}
-        </button>
       </div>
     </header>
   );

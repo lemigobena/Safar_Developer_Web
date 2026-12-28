@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
   FALLBACK_DIAGNOSTICS,
   FALLBACK_RUNTIME,
@@ -6,117 +6,21 @@ import {
   fetchRuntimeTelemetry,
 } from '../api/system.api';
 import { TRANSLATIONS } from '../i18n/translations';
-import type {
-  DiagnosticsOverview,
-  Language,
-  RuntimeTelemetry,
-  TopLevelManager,
-} from '../types';
+import type { DiagnosticsOverview, Language } from '../types';
 
 interface DashboardPageProps {
   lang: Language;
-  managers: TopLevelManager[];
 }
 
 const ROLE_COLORS: Record<string, string> = {
-  DEVELOPER: '#6366F1',
-  FEDERAL_MANAGER: '#A855F7',
-  REGIONAL_MANAGER: '#10B981',
-  STATION_MANAGER: '#3B82F6',
-  STATION_OPERATOR: '#06B6D4',
-  DRIVER: '#F59E0B',
-  PASSENGER: '#2DD4BF',
+  DEVELOPER: '#ccf5e8',
+  FEDERAL_MANAGER: '#147d70',
+  REGIONAL_MANAGER: '#0f5c53',
+  STATION_MANAGER: '#0a463f',
+  STATION_OPERATOR: '#e6f7f2',
+  DRIVER: '#94a3b8',
+  PASSENGER: '#64748b',
 };
-
-function SparkArea({
-  id,
-  color,
-  points,
-}: {
-  id: string;
-  color: string;
-  points: number[];
-}) {
-  const w = 132;
-  const h = 44;
-  const max = Math.max(...points, 1);
-  const min = Math.min(...points, 0);
-  const span = Math.max(1, max - min);
-
-  const coords = points.map((val, idx) => {
-    const x = (idx / Math.max(1, points.length - 1)) * w;
-    const y = h - 5 - ((val - min) / span) * (h - 12);
-    return { x, y };
-  });
-
-  const linePath = coords
-    .map((pt, idx) => {
-      if (idx === 0) return `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
-      const prev = coords[idx - 1]!;
-      const cx = ((prev.x + pt.x) / 2).toFixed(1);
-      return `C ${cx} ${prev.y.toFixed(1)}, ${cx} ${pt.y.toFixed(1)}, ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
-    })
-    .join(' ');
-
-  const areaPath = `${linePath} L ${w} ${h} L 0 ${h} Z`;
-
-  return (
-    <svg
-      viewBox={`0 0 ${w} ${h}`}
-      width={w}
-      height={h}
-      className="kpi-spark-svg"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id={`grad-${id}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity="0.34" />
-          <stop offset="100%" stopColor={color} stopOpacity="0.0" />
-        </linearGradient>
-      </defs>
-      <path d={areaPath} fill={`url(#grad-${id})`} />
-      <path
-        d={linePath}
-        fill="none"
-        stroke={color}
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function WaveSparkline({ color, seed }: { color: string; seed: number }) {
-  const w = 136;
-  const h = 24;
-  const pts = [0, 1, 2, 3, 4, 5, 6].map((i) => {
-    const wave = Math.sin(i * 1.35 + seed) * 0.4 + 0.5;
-    const x = (i / 6) * w;
-    const y = h - 4 - wave * (h - 8);
-    return { x, y };
-  });
-
-  const d = pts
-    .map((pt, idx) => {
-      if (idx === 0) return `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
-      const prev = pts[idx - 1]!;
-      const cx = ((prev.x + pt.x) / 2).toFixed(1);
-      return `C ${cx} ${prev.y.toFixed(1)}, ${cx} ${pt.y.toFixed(1)}, ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
-    })
-    .join(' ');
-
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden="true">
-      <path
-        d={d}
-        fill="none"
-        stroke={color}
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
 
 function RoleDonutChart({
   roleCounts,
@@ -165,7 +69,7 @@ function RoleDonutChart({
               cy={size / 2}
               r={radius}
               fill="none"
-              stroke={ROLE_COLORS[roleKey] ?? '#2DD4BF'}
+              stroke={ROLE_COLORS[roleKey] ?? '#147d70'}
               strokeWidth={strokeWidth}
               strokeDasharray={`${arcLen} ${circumference}`}
               strokeDashoffset={offset}
@@ -185,38 +89,20 @@ function RoleDonutChart({
 
 export function DashboardPage({ lang }: DashboardPageProps) {
   const t = TRANSLATIONS[lang];
-  const [overview, setOverview] = useState<DiagnosticsOverview>(FALLBACK_DIAGNOSTICS);
-  const [telemetry, setTelemetry] = useState<RuntimeTelemetry>(FALLBACK_RUNTIME);
-  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    void Promise.all([fetchDiagnosticsOverview(), fetchRuntimeTelemetry()]).then(
-      ([diagRes, rtRes]) => {
-        if (!cancelled) {
-          setOverview(diagRes.overview);
-          setTelemetry(rtRes.telemetry);
-        }
-      },
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { data: overview = FALLBACK_DIAGNOSTICS } = useQuery({
+    queryKey: ['diagnostics-overview'],
+    queryFn: fetchDiagnosticsOverview,
+    refetchInterval: 1000,
+    placeholderData: keepPreviousData,
+  });
 
-  const handleRefresh = async () => {
-    setLoading(true);
-    try {
-      const [diagRes, rtRes] = await Promise.all([
-        fetchDiagnosticsOverview(),
-        fetchRuntimeTelemetry(),
-      ]);
-      setOverview(diagRes.overview);
-      setTelemetry(rtRes.telemetry);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { data: telemetry = FALLBACK_RUNTIME } = useQuery({
+    queryKey: ['runtime-telemetry'],
+    queryFn: fetchRuntimeTelemetry,
+    refetchInterval: 1000,
+    placeholderData: keepPreviousData,
+  });
 
   const totalPlatformUsers = Object.values(overview.roleCounts).reduce((a, b) => a + b, 0);
   const totalAccounts = totalPlatformUsers || 1;
@@ -235,6 +121,11 @@ export function DashboardPage({ lang }: DashboardPageProps) {
           (endpoints.reduce((acc, e) => acc + e.avgLatencyMs, 0) / endpoints.length) * 10,
         ) / 10
       : 0;
+  const healthyGateways = overview.gateways.filter((g) => g.status === 'Healthy').length;
+  const errorRate =
+    overview.apiMetrics.totalRequests > 0
+      ? ((overview.apiMetrics.totalErrors / overview.apiMetrics.totalRequests) * 100).toFixed(1)
+      : '0.0';
 
   return (
     <div>
@@ -250,90 +141,81 @@ export function DashboardPage({ lang }: DashboardPageProps) {
             <p className="page-subtitle">{t.dashboard.subtitle}</p>
           </div>
         </div>
-        <button
-          type="button"
-          className="btn btn-outline"
-          disabled={loading}
-          onClick={() => void handleRefresh()}
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <polyline points="23 4 23 10 17 10" />
-            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
-          </svg>
-          {loading ? t.dashboard.refreshing : t.dashboard.refresh}
-        </button>
+        <span className="badge badge-approved">
+          <span className="pulse-dot" />
+          Live · 1s
+        </span>
       </div>
 
-      {/* 4 Sparkline KPI Cards */}
+      {/* 4 Clean Text-Only KPI Stat Cards (Unified Gradient) */}
       <div className="kpi-grid-4">
-        <div className="card kpi-spark-card kpi-glow-emerald">
-          <div className="kpi-top">
+        <div className="card kpi-stat-card">
+          <div className="kpi-stat-header">
             <span className="kpi-label">{t.dashboard.apiStatus}</span>
             <span className="kpi-icon mono">API</span>
           </div>
-          <div className="kpi-spark-body">
-            <div>
-              <div className="kpi-value" style={{ color: 'var(--status-ok)', display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span>
-                  {overview.serviceStatus === 'Healthy'
-                    ? t.dashboard.healthyLabel
-                    : t.dashboard.degradedLabel}
-                </span>
-              </div>
-              <div className="kpi-hint mono">
-                {overview.apiMetrics.totalRequests} {t.dashboard.reqLabel} ·{' '}
-                {overview.apiMetrics.totalErrors} {t.dashboard.errLabel}
-              </div>
-            </div>
-            <SparkArea id="status" color="#10B981" points={[22, 26, 24, 32, 30, 38, 42]} />
+          <div
+            className="kpi-stat-value"
+            style={{
+              color:
+                overview.serviceStatus === 'Healthy'
+                  ? 'var(--status-ok)'
+                  : 'var(--status-err)',
+            }}
+          >
+            {overview.serviceStatus === 'Healthy'
+              ? t.dashboard.healthyLabel
+              : t.dashboard.degradedLabel}
+          </div>
+          <div className="kpi-stat-meta">
+            <span>
+              {overview.apiMetrics.totalRequests.toLocaleString()} {t.dashboard.reqLabel} ·{' '}
+              {overview.apiMetrics.totalErrors.toLocaleString()} {t.dashboard.errLabel}
+            </span>
+            <span className="mono">{errorRate}% err</span>
           </div>
         </div>
 
-        <div className="card kpi-spark-card kpi-glow-cyan">
-          <div className="kpi-top">
+        <div className="card kpi-stat-card">
+          <div className="kpi-stat-header">
             <span className="kpi-label">{t.dashboard.activeUsers}</span>
-            <span className="kpi-icon mono" style={{ color: '#38BDF8' }}>USR</span>
+            <span className="kpi-icon mono">USR</span>
           </div>
-          <div className="kpi-spark-body">
-            <div>
-              <div className="kpi-value tabular">{totalPlatformUsers.toLocaleString()}</div>
-              <div className="kpi-hint mono">
-                {activePassengers} {t.dashboard.passengersShort} · {staffCount} {t.dashboard.staffShort}
-              </div>
-            </div>
-            <SparkArea id="users" color="#38BDF8" points={[18, 24, 22, 29, 34, 31, 44]} />
+          <div className="kpi-stat-value tabular">{totalPlatformUsers.toLocaleString()}</div>
+          <div className="kpi-stat-meta">
+            <span>
+              {activePassengers.toLocaleString()} {t.dashboard.passengersShort} ·{' '}
+              {staffCount.toLocaleString()} {t.dashboard.staffShort}
+            </span>
+            <span className="mono">7 roles</span>
           </div>
         </div>
 
-        <div className="card kpi-spark-card kpi-glow-amber">
-          <div className="kpi-top">
+        <div className="card kpi-stat-card">
+          <div className="kpi-stat-header">
             <span className="kpi-label">{t.dashboard.activeDrivers}</span>
-            <span className="kpi-icon mono" style={{ color: '#F59E0B' }}>DRV</span>
+            <span className="kpi-icon mono">DRV</span>
           </div>
-          <div className="kpi-spark-body">
-            <div>
-              <div className="kpi-value tabular">{activeDrivers.toLocaleString()}</div>
-              <div className="kpi-hint mono">
-                {t.dashboard.nidShare} · {driverSharePct}%
-              </div>
-            </div>
-            <SparkArea id="drivers" color="#F59E0B" points={[14, 17, 15, 22, 26, 24, 33]} />
+          <div className="kpi-stat-value tabular">{activeDrivers.toLocaleString()}</div>
+          <div className="kpi-stat-meta">
+            <span>{t.dashboard.nidShare}</span>
+            <span className="mono">{driverSharePct}% share</span>
           </div>
         </div>
 
-        <div className="card kpi-spark-card kpi-glow-violet">
-          <div className="kpi-top">
+        <div className="card kpi-stat-card">
+          <div className="kpi-stat-header">
             <span className="kpi-label">{t.dashboard.avgResponse}</span>
-            <span className="kpi-icon mono" style={{ color: '#A78BFA' }}>LAT</span>
+            <span className="kpi-icon mono">LAT</span>
           </div>
-          <div className="kpi-spark-body">
-            <div>
-              <div className="kpi-value tabular">{avgOverallLatency} ms</div>
-              <div className="kpi-hint mono">
-                {t.dashboard.uptime} {telemetry.uptimeSeconds}s
-              </div>
-            </div>
-            <SparkArea id="latency" color="#A78BFA" points={[28, 22, 26, 21, 24, 19, 25]} />
+          <div className="kpi-stat-value tabular">{avgOverallLatency} ms</div>
+          <div className="kpi-stat-meta">
+            <span>
+              {t.dashboard.uptime} {telemetry.uptimeSeconds.toLocaleString()}s
+            </span>
+            <span className="mono">
+              {healthyGateways}/{overview.gateways.length} GW
+            </span>
           </div>
         </div>
       </div>
@@ -343,7 +225,11 @@ export function DashboardPage({ lang }: DashboardPageProps) {
         <div className="card">
           <div className="card-header-row">
             <h2 style={{ fontSize: '0.98rem' }}>{t.dashboard.runtimeTitle}</h2>
-            <span className="badge badge-approved mono">
+            <span
+              className={`badge ${
+                telemetry.database.status === 'Healthy' ? 'badge-approved' : 'badge-flagged'
+              } mono`}
+            >
               <span className="pulse-dot" />
               {telemetry.database.status === 'Healthy'
                 ? t.dashboard.healthyLabel
@@ -416,7 +302,7 @@ export function DashboardPage({ lang }: DashboardPageProps) {
             <div className="donut-legend">
               {Object.entries(overview.roleCounts).map(([roleKey, count]) => {
                 const pct = ((count / totalAccounts) * 100).toFixed(1);
-                const color = ROLE_COLORS[roleKey] ?? '#2DD4BF';
+                const color = ROLE_COLORS[roleKey] ?? '#147d70';
                 return (
                   <div key={roleKey} className="donut-legend-row">
                     <span className="mono" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: '0.78rem' }}>
@@ -437,7 +323,7 @@ export function DashboardPage({ lang }: DashboardPageProps) {
         </div>
       </div>
 
-      {/* API Endpoint Latency */}
+      {/* API Endpoint Latency (Numbers in Profile column instead of graphs) */}
       <div tabIndex={0} role="region" aria-labelledby="latency-cap" className="table-wrapper">
         <table>
           <caption
@@ -456,8 +342,11 @@ export function DashboardPage({ lang }: DashboardPageProps) {
             </tr>
           </thead>
           <tbody>
-            {endpoints.map((ep, idx) => {
-              const waveColors = ['#2DD4BF', '#38BDF8', '#A78BFA', '#10B981', '#F59E0B', '#60A5FA'];
+            {endpoints.map((ep) => {
+              const errPct =
+                ep.requestCount > 0
+                  ? ((ep.errorCount / ep.requestCount) * 100).toFixed(1)
+                  : '0.0';
               return (
                 <tr key={ep.routeGroup}>
                   <td className="mono">{ep.routeGroup}</td>
@@ -470,11 +359,20 @@ export function DashboardPage({ lang }: DashboardPageProps) {
                     )}
                   </td>
                   <td className="mono tabular">{ep.avgLatencyMs} ms</td>
-                  <td>
-                    <WaveSparkline
-                      color={waveColors[idx % waveColors.length]!}
-                      seed={idx * 1.4 + ep.avgLatencyMs * 0.05}
-                    />
+                  <td className="mono tabular">
+                    <span className="latency-profile-nums">
+                      <span>
+                        Max: <strong>{ep.maxLatencyMs} ms</strong>
+                      </span>
+                      <span style={{ color: 'var(--border-strong)' }}>·</span>
+                      <span
+                        style={{
+                          color: ep.errorCount > 0 ? 'var(--status-err)' : 'var(--status-ok)',
+                        }}
+                      >
+                        Err: <strong>{errPct}%</strong>
+                      </span>
+                    </span>
                   </td>
                   <td>
                     <span

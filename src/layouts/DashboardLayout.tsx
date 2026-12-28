@@ -6,7 +6,8 @@ import { Sidebar } from '../components/Sidebar';
 import type { Language, ThemeMode } from '../types';
 
 export function DashboardLayout({
-  devName,
+  adminName,
+  adminEmail,
   mode,
   lang,
   onLangChange,
@@ -14,7 +15,8 @@ export function DashboardLayout({
   theme,
   onToggleTheme,
 }: {
-  devName: string;
+  adminName: string;
+  adminEmail: string;
   mode: 'live' | 'fallback';
   lang: Language;
   onLangChange: (lang: Language) => void;
@@ -40,16 +42,18 @@ export function DashboardLayout({
     <div className="app-shell">
       <Sidebar
         lang={lang}
+        theme={theme}
+        adminName={adminName}
+        adminEmail={adminEmail}
+        onLogout={onLogout}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
       <div className="main-col">
         <Navbar
-          devName={devName}
           mode={mode}
           lang={lang}
           onLangChange={onLangChange}
-          onLogout={onLogout}
           onOpenPalette={() => setCmdOpen(true)}
           theme={theme}
           onToggleTheme={onToggleTheme}

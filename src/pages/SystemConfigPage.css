@@ -65,21 +65,21 @@
 }
 
 .cfg-card-icon.teal {
-  background: rgba(20, 184, 166, 0.14);
-  border-color: rgba(45, 212, 191, 0.32);
-  color: #2DD4BF;
+  background: rgba(20, 125, 112, 0.14);
+  border-color: rgba(204, 245, 232, 0.32);
+  color: var(--safar-teal-tint);
 }
 
 .cfg-card-icon.blue {
-  background: rgba(56, 189, 248, 0.14);
-  border-color: rgba(56, 189, 248, 0.32);
-  color: #38BDF8;
+  background: rgba(20, 125, 112, 0.14);
+  border-color: rgba(20, 125, 112, 0.32);
+  color: var(--safar-teal-hover);
 }
 
 .cfg-card-icon.violet {
-  background: rgba(167, 139, 250, 0.14);
-  border-color: rgba(167, 139, 250, 0.32);
-  color: #A78BFA;
+  background: rgba(15, 92, 83, 0.14);
+  border-color: rgba(15, 92, 83, 0.32);
+  color: var(--safar-teal-hover);
 }
 
 .cfg-card-icon.amber {
@@ -150,7 +150,7 @@
 .cfg-field select:focus {
   outline: none;
   border-color: var(--safar-teal-bright);
-  box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.16);
+  box-shadow: 0 0 0 2px rgba(204, 245, 232, 0.16);
 }
 
 .cfg-field.full {
@@ -174,8 +174,8 @@
   gap: 6px;
   padding: 0 14px;
   border-radius: 8px;
-  border: 1px solid rgba(45, 212, 191, 0.45);
-  background: rgba(45, 212, 191, 0.14);
+  border: 1px solid rgba(204, 245, 232, 0.45);
+  background: rgba(204, 245, 232, 0.14);
   color: var(--safar-teal-bright);
   font-family: inherit;
   font-size: 0.82rem;
@@ -187,7 +187,7 @@
 }
 
 .cfg-cors-add-btn:hover:not(:disabled) {
-  background: rgba(45, 212, 191, 0.24);
+  background: rgba(204, 245, 232, 0.24);
   border-color: var(--safar-teal-bright);
 }
 
@@ -385,21 +385,21 @@
 }
 
 [data-theme='light'] .cfg-card-icon.teal {
-  background: #CCFBF1;
-  border-color: #5EEAD4;
-  color: #0F766E;
+  background: var(--safar-teal-tint);
+  border-color: var(--safar-teal-tint);
+  color: var(--safar-teal);
 }
 
 [data-theme='light'] .cfg-card-icon.blue {
-  background: #E0F2FE;
-  border-color: #7DD3FC;
-  color: #0369A1;
+  background: var(--safar-teal-soft);
+  border-color: var(--safar-teal-tint);
+  color: var(--safar-teal-dark);
 }
 
 [data-theme='light'] .cfg-card-icon.violet {
-  background: #EDE9FE;
-  border-color: #C4B5FD;
-  color: #6D28D9;
+  background: var(--safar-teal-soft);
+  border-color: var(--safar-teal-tint);
+  color: var(--safar-teal-dark);
 }
 
 [data-theme='light'] .cfg-card-icon.amber {
@@ -426,14 +426,14 @@
 }
 
 [data-theme='light'] .cfg-cors-add-btn {
-  background: #CCFBF1;
-  border-color: #5EEAD4;
-  color: #0F766E;
+  background: var(--safar-teal-tint);
+  border-color: var(--safar-teal-tint);
+  color: var(--safar-teal);
 }
 
 [data-theme='light'] .cfg-cors-add-btn:hover:not(:disabled) {
-  background: #99F6E4;
-  border-color: #0F766E;
+  background: var(--safar-teal-tint);
+  border-color: var(--safar-teal);
 }
 
 [data-theme='light'] .cfg-cors-chip {

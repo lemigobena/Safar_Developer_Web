@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { fetchGatewayHealth, GATEWAYS } from '../api/system.api';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { fetchGatewayHealth } from '../api/system.api';
 import { readStorage, writeStorage } from '../utils/storage';
 import { TRANSLATIONS } from '../i18n/translations';
-import type { GatewayBucketStat, GatewayHealth, Language } from '../types';
+import type { GatewayBucketStat, Language } from '../types';
 import './GatewayStatusPage.css';
 
-function GatewayIcon({ id, size = 18 }: { id: string; size?: number }) {
+function GatewayIcon({ id, size = 16 }: { id: string; size?: number }) {
   const common = {
     width: size,
     height: size,
@@ -154,40 +155,20 @@ const GATEWAYS_STATE_KEY = 'safar_dev_gateways_state';
 export function GatewayStatusPage({ lang }: { lang: Language }) {
   const t = TRANSLATIONS[lang];
   const [initialGwState] = useState(() =>
-    readStorage<{ selectedId?: string; simulateTimeout?: boolean }>(GATEWAYS_STATE_KEY, {}),
+    readStorage<{ selectedId?: string }>(GATEWAYS_STATE_KEY, {}),
   );
-  const [gateways, setGateways] = useState<GatewayHealth[]>(GATEWAYS);
   const [selectedId, setSelectedId] = useState<string>(initialGwState.selectedId ?? 'telebirr');
-  const [simulateTimeout, setSimulateTimeout] = useState(
-    Boolean(initialGwState.simulateTimeout),
-  );
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    writeStorage(GATEWAYS_STATE_KEY, { selectedId, simulateTimeout });
-  }, [selectedId, simulateTimeout]);
+    writeStorage(GATEWAYS_STATE_KEY, { selectedId });
+  }, [selectedId]);
 
-  useEffect(() => {
-    let cancelled = false;
-    void fetchGatewayHealth(simulateTimeout).then((res) => {
-      if (!cancelled) {
-        setGateways(res.gateways);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [simulateTimeout]);
-
-  const handleRefresh = async () => {
-    setLoading(true);
-    try {
-      const res = await fetchGatewayHealth(simulateTimeout);
-      setGateways(res.gateways);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { data: gateways = [] } = useQuery({
+    queryKey: ['gateway-health'],
+    queryFn: fetchGatewayHealth,
+    refetchInterval: 1000,
+    placeholderData: keepPreviousData,
+  });
 
   const selectedGateway =
     gateways.find((g) => g.id === selectedId) ?? gateways[0];
@@ -252,308 +233,283 @@ export function GatewayStatusPage({ lang }: { lang: Language }) {
             <p className="page-subtitle">{t.gateways.subtitle}</p>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            className="btn btn-outline"
-            style={{
-              borderColor: simulateTimeout ? 'var(--safar-amber)' : 'rgba(245, 158, 11, 0.45)',
-              color: 'var(--safar-amber)',
-            }}
-            onClick={() => setSimulateTimeout((prev) => !prev)}
-          >
-            {simulateTimeout ? t.gateways.resetProbe : t.gateways.simulateTimeout}
-          </button>
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={loading}
-            onClick={() => void handleRefresh()}
-          >
-            {t.gateways.refresh}
-          </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span className={`badge ${healthyCount === gateways.length ? 'badge-approved' : 'badge-flagged'}`}>
+            {healthyCount}/{gateways.length} {t.gateways.healthy}
+          </span>
+          <span className="badge badge-approved">
+            <span className="pulse-dot" />
+            Live · 1s
+          </span>
         </div>
       </div>
 
-      {simulateTimeout && (
-        <div className="alert-banner alert-warn" role="status">
-          <span>{t.gateways.timeoutBanner}</span>
-        </div>
-      )}
-
-      <div className="gwp-workbench">
-        {/* LEFT SIDE: Spacious Clickable Gateway Button Cards */}
-        <section className="card gwp-list-pane" aria-label={t.gateways.adaptersListTitle}>
-          <div className="gwp-pane-head">
-            <span className="gwp-pane-kicker">{t.gateways.adaptersListTitle}</span>
-            <span className={`badge ${healthyCount === gateways.length ? 'badge-approved' : 'badge-flagged'}`}>
-              {healthyCount}/{gateways.length} {t.gateways.healthy}
-            </span>
-          </div>
-
-          <div className="gwp-btn-list" role="listbox" aria-label={t.gateways.adaptersListTitle}>
-            {gateways.map((g) => {
-              const isSelected = g.id === selectedGateway?.id;
-              const isDegraded = g.status === 'Degraded';
-
-              return (
-                <button
-                  key={g.id}
-                  type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  className={`gwp-card-btn${isSelected ? ' selected' : ''}${isDegraded ? ' degraded' : ''}`}
-                  onClick={() => setSelectedId(g.id)}
-                >
-                  <div className="gwp-card-top">
-                      <span className={`gwp-icon-tile gwp-tone-${g.id}`}>
-                        <GatewayIcon id={g.id} size={18} />
-                      </span>
-                    <div className="gwp-card-body">
-                      <div className="gwp-card-title">{t.gateways.names[g.id] ?? g.name}</div>
-                      <span className="gwp-card-meta">
-                        <span
-                          className={`gwp-status-dot${isDegraded ? ' degraded' : ''}`}
-                          title={isDegraded ? t.gateways.degraded : t.gateways.healthy}
-                        />
-                        <span className={`gwp-latency-pill${isDegraded ? ' degraded' : ''}`}>
-                          {g.latencyMs} ms
-                        </span>
-                      </span>
-                    </div>
-                    <span className="gwp-chevron" aria-hidden="true">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M9 18l6-6-6-6" />
-                      </svg>
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="gwp-footer">
-            <div className="gwp-kv">
-              <span className="gwp-k">{t.gateways.requestsLabel}</span>
-              <span className="gwp-v">{totalRequestsAll.toLocaleString()}</span>
-            </div>
-            <div className="gwp-kv">
-              <span className="gwp-k">{t.gateways.succeededLabel}</span>
-              <span className="gwp-v ok">{totalSucceededAll.toLocaleString()}</span>
-            </div>
-            <div className="gwp-kv">
-              <span className="gwp-k">{t.gateways.failedLabel}</span>
-              <span className={`gwp-v${totalFailedAll > 0 ? ' err' : ''}`}>
-                {totalFailedAll.toLocaleString()}
-              </span>
-            </div>
-            <div className="gwp-kv end">
-              <span className="gwp-k">{t.gateways.successRateLabel}</span>
-              <span className="gwp-v">{fleetSuccessRate}</span>
-            </div>
-          </div>
-        </section>
-
-        {/* RIGHT SIDE: Full-Height Graphs & Telemetry for Selected Gateway */}
-        {selectedGateway && (
-          <section className="card gwp-graphs-pane" aria-label={t.gateways.names[selectedGateway.id] ?? selectedGateway.name}>
-            <div className="gwp-inspector-head">
-              <div className="gwp-inspector-title-row">
-                <span
-                  className="gwp-inline-icon"
-                  style={selectedIsDegraded ? { color: '#F87171' } : undefined}
-                >
-                  <GatewayIcon id={selectedGateway.id} size={18} />
+      {/* Horizontal Stretched Gateway Tabs */}
+      <div className="gwp-tab-strip" role="tablist" aria-label={t.gateways.adaptersListTitle}>
+        {gateways.map((g) => {
+          const isSelected = g.id === selectedGateway?.id;
+          const isDegraded = g.status === 'Degraded';
+          return (
+            <button
+              key={g.id}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              className={`gwp-htab${isSelected ? ' selected' : ''}${isDegraded ? ' degraded' : ''}`}
+              onClick={() => setSelectedId(g.id)}
+            >
+              <span className="gwp-htab-left">
+                <span className={`gwp-icon-tile gwp-tone-${g.id}`}>
+                  <GatewayIcon id={g.id} size={16} />
                 </span>
-                <h2 className="gwp-inspector-title">{t.gateways.names[selectedGateway.id] ?? selectedGateway.name}</h2>
+                <span className="gwp-htab-title">{t.gateways.names[g.id] ?? g.name}</span>
+              </span>
+              <span className="gwp-htab-right">
+                <span className={`gwp-status-dot${isDegraded ? ' degraded' : ''}`} />
+                <span className={`gwp-latency-pill${isDegraded ? ' degraded' : ''}`}>
+                  {g.latencyMs} ms
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Side-by-Side Content: Graphs on Left, Other Info on Right */}
+      {selectedGateway && (
+        <div className="gwp-side-by-side">
+          {/* LEFT: Graphs */}
+          <div className="gwp-left-graphs">
+            <div className="card gwp-chart-box primary">
+              <div className="gwp-chart-head">
+                <span className="gwp-chart-title">{t.gateways.trafficTitle}</span>
+                <div className="gwp-chart-meta">
+                  <span>
+                    {t.gateways.requestsPerHourPrefix} {busiestHour.label}
+                  </span>
+                  <span className="gwp-legend-item">
+                    <span
+                      className="gwp-legend-swatch"
+                      style={{ background: selectedIsDegraded ? '#F87171' : 'var(--safar-teal-bright)' }}
+                    />
+                    {t.gateways.succeededLabel}
+                  </span>
+                  <span className="gwp-legend-item">
+                    <span className="gwp-legend-swatch" style={{ background: '#F87171' }} />
+                    {t.gateways.failedLabel}
+                  </span>
+                </div>
+              </div>
+
+              <div className="gwp-bar-scroll">
+                <div className="gwp-bar-matrix">
+                  <div className="gwp-bar-stage">
+                    <div className="gwp-gridline" style={{ top: '20%' }} />
+                    <div className="gwp-gridline" style={{ top: '46%' }} />
+                    <div className="gwp-gridline" style={{ top: '72%' }} />
+
+                    <span className="gwp-axis-left">{t.gateways.succeededLabel}</span>
+                    {selectedStats.history.map((bucket) => {
+                      const barPx =
+                        bucket.succeeded === 0
+                          ? 2
+                          : Math.max(
+                              14,
+                              Math.round((bucket.succeeded / maxBarValue) * 168),
+                            );
+                      return (
+                        <div
+                          key={bucket.label}
+                          className="gwp-bar-col"
+                          title={`${bucket.label} — ${t.gateways.succeededLabel}: ${bucket.succeeded}, ${t.gateways.failedLabel}: ${bucket.failed}`}
+                        >
+                          <span className="gwp-bar-value">{bucket.succeeded}</span>
+                          <div
+                            className={`gwp-bar-rect${selectedIsDegraded ? ' degraded' : ''}`}
+                            style={{ height: `${barPx}px` }}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="gwp-meta-row">
+                    <span>{t.gateways.hourLabel}</span>
+                    {selectedStats.history.map((bucket) => (
+                      <span key={bucket.label} className="gwp-hour-cell">
+                        {bucket.label}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="gwp-meta-row">
+                    <span>{t.gateways.failedLabel}</span>
+                    {selectedStats.history.map((bucket) => (
+                      <span key={bucket.label} className="gwp-fail-cell">
+                        {bucket.failed > 0 ? (
+                          <span className="gwp-fail-pill">{bucket.failed}</span>
+                        ) : (
+                          <span className="gwp-fail-zero">0</span>
+                        )}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="card gwp-chart-box">
+              <div className="gwp-chart-head">
+                <span className="gwp-chart-title">{t.gateways.failureTrendTitle}</span>
+                <span className="gwp-chart-meta">
+                  {t.gateways.peakLabel}: {peakFailureHour.failed} ({peakFailureHour.label})
+                </span>
+              </div>
+              <FailureTrendChart
+                history={selectedStats.history}
+                failedLabel={t.gateways.failedLabel}
+              />
+            </div>
+          </div>
+
+          {/* RIGHT: Gateway Info, Outcome Split & Fleet Totals */}
+          <div className="gwp-right-info">
+            <section className="card gwp-info-panel" aria-label="Gateway Details">
+              <div className="gwp-info-head">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                  <span className={`gwp-icon-tile gwp-tone-${selectedGateway.id}`}>
+                    <GatewayIcon id={selectedGateway.id} size={17} />
+                  </span>
+                  <h2 style={{ fontSize: '1rem', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {t.gateways.names[selectedGateway.id] ?? selectedGateway.name}
+                  </h2>
+                </div>
                 <span className={`badge ${selectedIsDegraded ? 'badge-flagged' : 'badge-approved'}`}>
                   {selectedIsDegraded ? t.gateways.degraded : t.gateways.healthy}
                 </span>
               </div>
 
-              <div className="gwp-inspector-specs">
-                <span className="gwp-spec-item">
-                  <span className="gwp-spec-k">{t.gateways.modeLabel}:</span>
+              <div className="gwp-spec-list">
+                <div className="gwp-spec-row">
+                  <span className="gwp-spec-k">{t.gateways.latencyLabel}</span>
+                  <span className="gwp-spec-v mono">{selectedGateway.latencyMs} ms</span>
+                </div>
+                <div className="gwp-spec-row">
+                  <span className="gwp-spec-k">{t.gateways.modeLabel}</span>
                   <span className="gwp-spec-v">
                     {selectedGateway.mode === 'live' ? t.gateways.liveMode : t.gateways.simulatedMode}
                   </span>
-                </span>
+                </div>
                 {selectedGateway.webhookConfigured !== undefined && (
-                  <span className="gwp-spec-item">
-                    <span className="gwp-spec-k">{t.gateways.hmacLabel}:</span>
+                  <div className="gwp-spec-row">
+                    <span className="gwp-spec-k">{t.gateways.hmacLabel}</span>
                     <span className="gwp-spec-v">
                       {selectedGateway.webhookConfigured ? t.gateways.configured : t.gateways.missing}
                     </span>
-                  </span>
+                  </div>
                 )}
                 {selectedGateway.supportedLanguages && (
-                  <span className="gwp-spec-item">
-                    <span className="gwp-spec-k">{t.gateways.languagesLabel}:</span>
+                  <div className="gwp-spec-row">
+                    <span className="gwp-spec-k">{t.gateways.languagesLabel}</span>
                     <span className="gwp-spec-v mono">
                       {selectedGateway.supportedLanguages.join(' | ')}
                     </span>
-                  </span>
+                  </div>
                 )}
-                <span className="gwp-spec-item">
-                  <span className="gwp-spec-k">{t.gateways.checkedLabel}:</span>
-                  <span className="gwp-spec-v tabular">
+                <div className="gwp-spec-row">
+                  <span className="gwp-spec-k">{t.gateways.checkedLabel}</span>
+                  <span className="gwp-spec-v mono tabular" style={{ fontSize: '0.77rem' }}>
                     {new Date(selectedGateway.lastCheckedAt).toLocaleString()}
                   </span>
+                </div>
+              </div>
+            </section>
+
+            <section className="card gwp-info-panel" aria-label={t.gateways.outcomeSplitTitle}>
+              <div className="gwp-info-head">
+                <h2 className="gwp-chart-title">{t.gateways.outcomeSplitTitle}</h2>
+                <span className="mono" style={{ fontSize: '0.78rem', color: 'var(--ink-secondary)' }}>
+                  {formatSuccessRate(selectedStats.succeededRequests, selectedStats.totalRequests)}
                 </span>
               </div>
-            </div>
 
-            <div className="gwp-charts-body">
-              {/* Primary Graph: Explicit-height 12h Succeeded Bar Chart + Failed Badges */}
-              <div className="gwp-chart-box primary">
-                <div className="gwp-chart-head">
-                  <span className="gwp-chart-title">{t.gateways.trafficTitle}</span>
-                  <div className="gwp-chart-meta">
-                    <span>
-                      {t.gateways.requestsPerHourPrefix} {busiestHour.label}
-                    </span>
-                    <span className="gwp-legend-item">
-                      <span
-                        className="gwp-legend-swatch"
-                        style={{ background: selectedIsDegraded ? '#F87171' : 'var(--safar-teal-bright)' }}
-                      />
-                      {t.gateways.succeededLabel}
-                    </span>
-                    <span className="gwp-legend-item">
-                      <span className="gwp-legend-swatch" style={{ background: '#F87171' }} />
-                      {t.gateways.failedLabel}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="gwp-bar-scroll">
-                  <div className="gwp-bar-matrix">
-                    <div className="gwp-bar-stage">
-                      <div className="gwp-gridline" style={{ top: '20%' }} />
-                      <div className="gwp-gridline" style={{ top: '46%' }} />
-                      <div className="gwp-gridline" style={{ top: '72%' }} />
-
-                      <span className="gwp-axis-left">{t.gateways.succeededLabel}</span>
-                      {selectedStats.history.map((bucket) => {
-                        const barPx =
-                          bucket.succeeded === 0
-                            ? 2
-                            : Math.max(
-                                14,
-                                Math.round((bucket.succeeded / maxBarValue) * 168),
-                              );
-                        return (
-                          <div
-                            key={bucket.label}
-                            className="gwp-bar-col"
-                            title={`${bucket.label} — ${t.gateways.succeededLabel}: ${bucket.succeeded}, ${t.gateways.failedLabel}: ${bucket.failed}`}
-                          >
-                            <span className="gwp-bar-value">{bucket.succeeded}</span>
-                            <div
-                              className={`gwp-bar-rect${selectedIsDegraded ? ' degraded' : ''}`}
-                              style={{ height: `${barPx}px` }}
-                            />
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    <div className="gwp-meta-row">
-                      <span>{t.gateways.hourLabel}</span>
-                      {selectedStats.history.map((bucket) => (
-                        <span key={bucket.label} className="gwp-hour-cell">
-                          {bucket.label}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="gwp-meta-row">
-                      <span>{t.gateways.failedLabel}</span>
-                      {selectedStats.history.map((bucket) => (
-                        <span key={bucket.label} className="gwp-fail-cell">
-                          {bucket.failed > 0 ? (
-                            <span className="gwp-fail-pill">{bucket.failed}</span>
-                          ) : (
-                            <span className="gwp-fail-zero">0</span>
-                          )}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Secondary Graphs: Failure Trend Line + Outcome Split Bar */}
-              <div className="gwp-subgraphs">
-                <div className="gwp-chart-box">
-                  <div className="gwp-chart-head">
-                    <span className="gwp-chart-title">{t.gateways.failureTrendTitle}</span>
-                    <span className="gwp-chart-meta">
-                      {t.gateways.peakLabel}: {peakFailureHour.failed} ({peakFailureHour.label})
-                    </span>
-                  </div>
-                  <FailureTrendChart
-                    history={selectedStats.history}
-                    failedLabel={t.gateways.failedLabel}
+              <div className="gwp-split-bar" aria-hidden="true">
+                <div
+                  className="gwp-ratio-ok"
+                  style={{ width: `${selectedSuccessPct.toFixed(2)}%` }}
+                />
+                {selectedStats.failedRequests > 0 && (
+                  <div
+                    className="gwp-ratio-err"
+                    style={{ width: `${Math.max(2, selectedFailPct).toFixed(2)}%` }}
                   />
+                )}
+              </div>
+
+              <div className="gwp-outcome-grid">
+                <div className="gwp-outcome-cell">
+                  <span className="gwp-outcome-k">{t.gateways.requestsLabel}</span>
+                  <strong className="gwp-outcome-v tabular">
+                    {selectedStats.totalRequests.toLocaleString()}
+                  </strong>
                 </div>
-
-                <div className="gwp-chart-box">
-                  <div className="gwp-chart-head">
-                    <span className="gwp-chart-title">{t.gateways.outcomeSplitTitle}</span>
-                    <span className="gwp-chart-meta mono">{selectedGateway.latencyMs} ms</span>
-                  </div>
-
-                  <div className="gwp-split-body">
-                    <div className="gwp-split-bar" aria-hidden="true">
-                      <div
-                        className="gwp-ratio-ok"
-                        style={{ width: `${selectedSuccessPct.toFixed(2)}%` }}
-                      />
-                      {selectedStats.failedRequests > 0 && (
-                        <div
-                          className="gwp-ratio-err"
-                          style={{ width: `${Math.max(2, selectedFailPct).toFixed(2)}%` }}
-                        />
-                      )}
-                    </div>
-
-                    <div className="gwp-outcome-grid">
-                      <div className="gwp-outcome-cell">
-                        <span className="gwp-outcome-k">{t.gateways.requestsLabel}</span>
-                        <strong className="gwp-outcome-v tabular">
-                          {selectedStats.totalRequests.toLocaleString()}
-                        </strong>
-                      </div>
-                      <div className="gwp-outcome-cell">
-                        <span className="gwp-outcome-k">{t.gateways.successRateLabel}</span>
-                        <strong className="gwp-outcome-v tabular">
-                          {formatSuccessRate(selectedStats.succeededRequests, selectedStats.totalRequests)}
-                        </strong>
-                      </div>
-                      <div className="gwp-outcome-cell">
-                        <span className="gwp-outcome-k">{t.gateways.succeededLabel}</span>
-                        <strong className="gwp-outcome-v ok tabular">
-                          {selectedStats.succeededRequests.toLocaleString()}
-                        </strong>
-                      </div>
-                      <div className="gwp-outcome-cell">
-                        <span className="gwp-outcome-k">{t.gateways.failedLabel}</span>
-                        <strong
-                          className={`gwp-outcome-v tabular${selectedStats.failedRequests > 0 ? ' err' : ''}`}
-                        >
-                          {selectedStats.failedRequests.toLocaleString()}{' '}
-                          <span className="gwp-outcome-pct">({selectedFailPct.toFixed(1)}%)</span>
-                        </strong>
-                      </div>
-                    </div>
-                  </div>
+                <div className="gwp-outcome-cell">
+                  <span className="gwp-outcome-k">{t.gateways.successRateLabel}</span>
+                  <strong className="gwp-outcome-v tabular">
+                    {formatSuccessRate(selectedStats.succeededRequests, selectedStats.totalRequests)}
+                  </strong>
+                </div>
+                <div className="gwp-outcome-cell">
+                  <span className="gwp-outcome-k">{t.gateways.succeededLabel}</span>
+                  <strong className="gwp-outcome-v ok tabular">
+                    {selectedStats.succeededRequests.toLocaleString()}
+                  </strong>
+                </div>
+                <div className="gwp-outcome-cell">
+                  <span className="gwp-outcome-k">{t.gateways.failedLabel}</span>
+                  <strong
+                    className={`gwp-outcome-v tabular${selectedStats.failedRequests > 0 ? ' err' : ''}`}
+                  >
+                    {selectedStats.failedRequests.toLocaleString()}{' '}
+                    <span className="gwp-outcome-pct">({selectedFailPct.toFixed(1)}%)</span>
+                  </strong>
                 </div>
               </div>
-            </div>
-          </section>
-        )}
-      </div>
+            </section>
+
+            <section className="card gwp-info-panel" aria-label="Fleet Totals">
+              <div className="gwp-info-head">
+                <h2 className="gwp-chart-title">All Gateways Summary</h2>
+                <span className="mono" style={{ fontSize: '0.78rem', color: 'var(--ink-secondary)' }}>
+                  {fleetSuccessRate}
+                </span>
+              </div>
+              <div className="gwp-fleet-strip">
+                <div className="gwp-outcome-cell">
+                  <span className="gwp-outcome-k">{t.gateways.requestsLabel}</span>
+                  <strong className="gwp-outcome-v tabular">{totalRequestsAll.toLocaleString()}</strong>
+                </div>
+                <div className="gwp-outcome-cell">
+                  <span className="gwp-outcome-k">{t.gateways.succeededLabel}</span>
+                  <strong className="gwp-outcome-v ok tabular">{totalSucceededAll.toLocaleString()}</strong>
+                </div>
+                <div className="gwp-outcome-cell">
+                  <span className="gwp-outcome-k">{t.gateways.failedLabel}</span>
+                  <strong className={`gwp-outcome-v tabular${totalFailedAll > 0 ? ' err' : ''}`}>
+                    {totalFailedAll.toLocaleString()}
+                  </strong>
+                </div>
+                <div className="gwp-outcome-cell">
+                  <span className="gwp-outcome-k">{t.gateways.healthy}</span>
+                  <strong className="gwp-outcome-v tabular">
+                    {healthyCount}/{gateways.length}
+                  </strong>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

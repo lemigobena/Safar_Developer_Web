@@ -22,7 +22,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #10B981;
+  color: var(--safar-teal-hover);
   flex-shrink: 0;
 }
 
@@ -97,7 +97,7 @@
 .rbac-field select:focus {
   outline: none;
   border-color: var(--safar-teal-bright);
-  box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.16);
+  box-shadow: 0 0 0 2px rgba(204, 245, 232, 0.16);
 }
 
 /* Directory Table Card */
@@ -176,8 +176,8 @@
 
 .rbac-avatar.teal {
   background: rgba(15, 118, 110, 0.35);
-  border: 1px solid rgba(45, 212, 191, 0.35);
-  color: #5EEAD4;
+  border: 1px solid rgba(204, 245, 232, 0.35);
+  color: var(--safar-teal-tint);
 }
 
 .rbac-avatar.olive {
@@ -188,13 +188,13 @@
 
 .rbac-avatar.violet {
   background: rgba(109, 40, 217, 0.36);
-  border: 1px solid rgba(167, 139, 250, 0.35);
-  color: #DDD6FE;
+  border: 1px solid rgba(15, 92, 83, 0.35);
+  color: var(--safar-teal-tint);
 }
 
 .rbac-avatar.blue {
   background: rgba(3, 105, 161, 0.36);
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  border: 1px solid rgba(20, 125, 112, 0.35);
   color: #BAE6FD;
 }
 
@@ -222,8 +222,8 @@
   font-size: 0.74rem;
   font-weight: 600;
   background: rgba(14, 116, 144, 0.24);
-  border: 1px solid rgba(56, 189, 248, 0.32);
-  color: #38BDF8;
+  border: 1px solid rgba(20, 125, 112, 0.32);
+  color: var(--safar-teal-hover);
   white-space: nowrap;
 }
 
@@ -248,9 +248,9 @@
 }
 
 .rbac-status-pill.active {
-  background: rgba(16, 185, 129, 0.14);
-  border-color: rgba(52, 211, 153, 0.32);
-  color: #34D399;
+  background: rgba(20, 125, 112, 0.14);
+  border-color: rgba(204, 245, 232, 0.32);
+  color: var(--safar-teal-tint);
 }
 
 .rbac-status-pill.suspended {
@@ -307,9 +307,9 @@
   gap: 6px;
   padding: 6px 13px;
   border-radius: 7px;
-  border: 1px solid rgba(52, 211, 153, 0.42);
-  background: rgba(16, 185, 129, 0.1);
-  color: #34D399;
+  border: 1px solid rgba(204, 245, 232, 0.42);
+  background: rgba(20, 125, 112, 0.1);
+  color: var(--safar-teal-tint);
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
@@ -318,8 +318,8 @@
 }
 
 .rbac-activate-btn:hover {
-  background: rgba(16, 185, 129, 0.18);
-  border-color: rgba(52, 211, 153, 0.65);
+  background: rgba(20, 125, 112, 0.18);
+  border-color: rgba(204, 245, 232, 0.65);
 }
 
 @media (max-width: 780px) {
@@ -348,9 +348,9 @@
 }
 
 [data-theme='light'] .rbac-avatar.teal {
-  background: #CCFBF1;
-  border-color: #5EEAD4;
-  color: #0F766E;
+  background: var(--safar-teal-tint);
+  border-color: var(--safar-teal-tint);
+  color: var(--safar-teal);
 }
 
 [data-theme='light'] .rbac-avatar.olive {
@@ -360,21 +360,21 @@
 }
 
 [data-theme='light'] .rbac-avatar.violet {
-  background: #EDE9FE;
-  border-color: #C4B5FD;
-  color: #5B21B6;
+  background: var(--safar-teal-soft);
+  border-color: var(--safar-teal-tint);
+  color: var(--safar-teal-dark);
 }
 
 [data-theme='light'] .rbac-avatar.blue {
-  background: #E0F2FE;
-  border-color: #7DD3FC;
-  color: #0369A1;
+  background: var(--safar-teal-soft);
+  border-color: var(--safar-teal-tint);
+  color: var(--safar-teal-dark);
 }
 
 [data-theme='light'] .rbac-role-pill {
-  background: #E0F2FE;
-  border-color: #7DD3FC;
-  color: #0369A1;
+  background: var(--safar-teal-soft);
+  border-color: var(--safar-teal-tint);
+  color: var(--safar-teal-dark);
 }
 
 [data-theme='light'] .rbac-status-pill.active {
@@ -407,7 +407,71 @@
 }
 
 [data-theme='light'] .rbac-activate-btn {
-  background: #ECFDF5;
+  background: var(--safar-teal-soft);
   border-color: #6EE7B7;
-  color: #047857;
+  color: var(--safar-teal);
+}
+
+.rbac-protected-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: rgba(100, 116, 139, 0.12);
+  color: var(--ink-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rbac-role-pill.admin {
+  background: rgba(99, 102, 241, 0.22);
+  border-color: rgba(129, 140, 248, 0.42);
+  color: #A5B4FC;
+}
+
+.rbac-role-pill.passenger {
+  background: rgba(20, 125, 112, 0.18);
+  border-color: rgba(204, 245, 232, 0.35);
+  color: var(--safar-teal-tint);
+}
+
+.rbac-role-pill.driver {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(251, 191, 36, 0.38);
+  color: #FCD34D;
+}
+
+[data-theme='light'] .rbac-role-pill.admin {
+  background: #E0E7FF;
+  border-color: #A5B4FC;
+  color: #3730A3;
+}
+
+[data-theme='light'] .rbac-role-pill.passenger {
+  background: var(--safar-teal-tint);
+  border-color: var(--safar-teal-tint);
+  color: var(--safar-teal);
+}
+
+[data-theme='light'] .rbac-role-pill.driver {
+  background: #FEF3C7;
+  border-color: #FCD34D;
+  color: #B45309;
+}
+
+.rbac-filters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  padding: 14px 18px 18px;
+}
+
+.aud-filters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  padding: 14px 18px 18px;
 }

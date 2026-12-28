@@ -1,6 +1,15 @@
 export type Language = 'EN' | 'AM' | 'AO';
 
-export type ManagedAccountRole = 'FederalManager' | 'RegionalManager';
+export type AnyAccountRole =
+  | 'Developer'
+  | 'FederalManager'
+  | 'RegionalManager'
+  | 'StationManager'
+  | 'StationOperator'
+  | 'Driver'
+  | 'Passenger';
+
+export type ManageableAccountRole = 'Passenger' | 'Driver' | 'Developer';
 
 export interface DeveloperUser {
   id: string;
@@ -10,27 +19,64 @@ export interface DeveloperUser {
   preferredLang?: Language;
   readOnlyAccess?: boolean;
   isActive?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
-export interface TopLevelManager {
+export interface ManagedAccount {
   id: string;
   name: string;
   email: string;
   phone: string;
-  role: ManagedAccountRole;
+  role: AnyAccountRole;
   scope: string;
   regionId: string | null;
   isActive: boolean;
-  failedAttempts?: number;
-  lockedUntil?: string | null;
+  failedAttempts: number;
+  lockedUntil: string | null;
   preferredLang: Language;
   createdAt: string;
+  canManage: boolean;
+  isPrimaryAdmin?: boolean;
 }
 
 export interface RegionOption {
   id: string;
   name: string;
   code: string;
+}
+
+export interface ServiceHealthInfo {
+  id:
+    | 'backend'
+    | 'postgres'
+    | 'developer-web'
+    | 'station-operator'
+    | 'station-manager'
+    | 'regional-manager'
+    | 'federal-manager'
+    | 'passenger-mobile'
+    | 'driver-mobile';
+  name: string;
+  kind: 'Backend' | 'Database' | 'Web Frontend' | 'Mobile App';
+  port: number | null;
+  url: string | null;
+  status: 'Healthy' | 'Down';
+  latencyMs: number | null;
+  httpStatus: number | null;
+  error: string | null;
+  note: string | null;
+  lastCheckedAt: string;
+}
+
+export interface ServicesHealthReport {
+  services: ServiceHealthInfo[];
+  summary: {
+    total: number;
+    healthy: number;
+    down: number;
+  };
+  checkedAt: string;
 }
 
 export interface GatewayBucketStat {
@@ -80,7 +126,6 @@ export interface SystemRuntimeConfig {
   readOnlyOperationalAccess?: boolean;
   updatedAt: string;
   updatedBy: string | null;
-  // Extended developer-managed runtime parameters
   maxHoldsPerPassenger?: number;
   webhookGraceSeconds?: number;
   jwtAccessTtlMinutes?: number;

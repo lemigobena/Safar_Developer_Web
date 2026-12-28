@@ -8,9 +8,7 @@ import type {
   UssdSimResponse,
   WebhookVerifyResult,
 } from '../types';
-import { ApiClientError, apiRequest } from './client';
-
-export const GATEWAYS: GatewayHealth[] = [];
+import { apiRequest } from './client';
 
 export const DEFAULT_CONFIG: SystemRuntimeConfig = {
   seatLockTtlMinutes: 10,
@@ -19,7 +17,7 @@ export const DEFAULT_CONFIG: SystemRuntimeConfig = {
   authLockoutMinutes: 15,
   ussdShortcode: '*842#',
   maintenanceMode: false,
-  readOnlyOperationalAccess: false,
+  readOnlyOperationalAccess: true,
   updatedAt: new Date(0).toISOString(),
   updatedBy: null,
   maxHoldsPerPassenger: 3,
@@ -77,37 +75,17 @@ export const FALLBACK_RUNTIME: RuntimeTelemetry = {
   corsOrigin: '-',
 };
 
-export async function fetchDiagnosticsOverview(): Promise<{
-  overview: DiagnosticsOverview;
-  isFallback: boolean;
-}> {
-  try {
-    const { data } = await apiRequest<DiagnosticsOverview>('/developers/diagnostics');
-    return { overview: data, isFallback: false };
-  } catch (err) {
-    if (err instanceof ApiClientError && (err.isNetworkError || err.status === 0)) {
-      return { overview: FALLBACK_DIAGNOSTICS, isFallback: true };
-    }
-    return { overview: FALLBACK_DIAGNOSTICS, isFallback: true };
-  }
+export async function fetchDiagnosticsOverview(): Promise<DiagnosticsOverview> {
+  const { data } = await apiRequest<DiagnosticsOverview>('/developers/diagnostics');
+  return data;
 }
 
-export async function fetchRuntimeTelemetry(): Promise<{
-  telemetry: RuntimeTelemetry;
-  isFallback: boolean;
-}> {
-  try {
-    const { data } = await apiRequest<RuntimeTelemetry>('/developers/runtime');
-    return { telemetry: data, isFallback: false };
-  } catch {
-    return { telemetry: FALLBACK_RUNTIME, isFallback: true };
-  }
+export async function fetchRuntimeTelemetry(): Promise<RuntimeTelemetry> {
+  const { data } = await apiRequest<RuntimeTelemetry>('/developers/runtime');
+  return data;
 }
 
-export function withGatewayStats(
-  gateways: GatewayHealth[],
-  _simulateTimeout = false,
-): GatewayHealth[] {
+export function withGatewayStats(gateways: GatewayHealth[]): GatewayHealth[] {
   return gateways.map((g) => ({
     ...g,
     stats: g.stats ?? {
@@ -119,103 +97,30 @@ export function withGatewayStats(
   }));
 }
 
-export async function fetchGatewayHealth(simulateTimeout = false): Promise<{
-  gateways: GatewayHealth[];
-  isFallback: boolean;
-}> {
-  try {
-    const qs = simulateTimeout ? '?simulateTimeout=true' : '';
-    const { data } = await apiRequest<{ gateways: GatewayHealth[] }>(
-      `/developers/gateways${qs}`,
-    );
-    return {
-      gateways: withGatewayStats(data.gateways, simulateTimeout),
-      isFallback: false,
-    };
-  } catch {
-    return {
-      gateways: [],
-      isFallback: true,
-    };
-  }
+export async function fetchGatewayHealth(): Promise<GatewayHealth[]> {
+  const { data } = await apiRequest<{ gateways: GatewayHealth[] }>('/developers/gateways');
+  return withGatewayStats(data.gateways);
 }
 
-export async function fetchSystemConfig(): Promise<{
-  config: SystemRuntimeConfig;
-  isFallback: boolean;
-}> {
+// System Config is strictly read-only (GET only).
+export async function fetchSystemConfig(): Promise<SystemRuntimeConfig> {
   const { data } = await apiRequest<SystemRuntimeConfig>('/developers/config');
-  return { config: { ...DEFAULT_CONFIG, ...data }, isFallback: false };
-}
-
-export async function updateSystemConfig(
-  patch: Partial<SystemRuntimeConfig>,
-): Promise<SystemRuntimeConfig> {
-  const payload = {
-    ...(patch.seatLockTtlMinutes !== undefined ? { seatLockTtlMinutes: patch.seatLockTtlMinutes } : {}),
-    ...(patch.seatLockSweepIntervalSeconds !== undefined
-      ? { seatLockSweepIntervalSeconds: patch.seatLockSweepIntervalSeconds }
-      : {}),
-    ...(patch.authMaxFailedAttempts !== undefined
-      ? { authMaxFailedAttempts: patch.authMaxFailedAttempts }
-      : {}),
-    ...(patch.authLockoutMinutes !== undefined ? { authLockoutMinutes: patch.authLockoutMinutes } : {}),
-    ...(patch.ussdShortcode !== undefined ? { ussdShortcode: patch.ussdShortcode } : {}),
-    ...(patch.maintenanceMode !== undefined ? { maintenanceMode: patch.maintenanceMode } : {}),
-    ...(patch.maxHoldsPerPassenger !== undefined ? { maxHoldsPerPassenger: patch.maxHoldsPerPassenger } : {}),
-    ...(patch.webhookGraceSeconds !== undefined ? { webhookGraceSeconds: patch.webhookGraceSeconds } : {}),
-    ...(patch.jwtAccessTtlMinutes !== undefined ? { jwtAccessTtlMinutes: patch.jwtAccessTtlMinutes } : {}),
-    ...(patch.apiRateLimitPerMin !== undefined ? { apiRateLimitPerMin: patch.apiRateLimitPerMin } : {}),
-    ...(patch.authRateLimitPer15m !== undefined ? { authRateLimitPer15m: patch.authRateLimitPer15m } : {}),
-    ...(patch.corsOrigins !== undefined ? { corsOrigins: patch.corsOrigins } : {}),
-    ...(patch.defaultLanguage !== undefined ? { defaultLanguage: patch.defaultLanguage } : {}),
-    ...(patch.gatewayMode !== undefined ? { gatewayMode: patch.gatewayMode } : {}),
-    ...(patch.smsRetryAttempts !== undefined ? { smsRetryAttempts: patch.smsRetryAttempts } : {}),
-    ...(patch.allowWalkInBookings !== undefined ? { allowWalkInBookings: patch.allowWalkInBookings } : {}),
-    ...(patch.enforceHmacSignatures !== undefined ? { enforceHmacSignatures: patch.enforceHmacSignatures } : {}),
-    ...(patch.verboseRequestLogging !== undefined ? { verboseRequestLogging: patch.verboseRequestLogging } : {}),
-    ...(patch.auditRetentionDays !== undefined ? { auditRetentionDays: patch.auditRetentionDays } : {}),
-    ...(patch.logRetentionDays !== undefined ? { logRetentionDays: patch.logRetentionDays } : {}),
-    ...(patch.metricsIntervalSeconds !== undefined ? { metricsIntervalSeconds: patch.metricsIntervalSeconds } : {}),
-    ...(patch.slowQueryThresholdMs !== undefined ? { slowQueryThresholdMs: patch.slowQueryThresholdMs } : {}),
-  };
-
-  const { data } = await apiRequest<SystemRuntimeConfig>('/developers/config', {
-    method: 'PATCH',
-    body: JSON.stringify(payload),
-  });
   return { ...DEFAULT_CONFIG, ...data };
 }
 
 export async function triggerSeatLockSweep(): Promise<SeatLockSweepResult> {
-  try {
-    const { data } = await apiRequest<SeatLockSweepResult>(
-      '/developers/jobs/seat-lock-sweep',
-      { method: 'POST' },
-    );
-    return data;
-  } catch (err) {
-    if (
-      err instanceof ApiClientError &&
-      !err.isNetworkError &&
-      err.status !== 0 &&
-      err.status !== 404
-    ) {
-      throw err;
-    }
-    return { expiredCount: 0, expiredIds: [], executedAt: new Date().toISOString() };
-  }
+  const { data } = await apiRequest<SeatLockSweepResult>(
+    '/developers/jobs/seat-lock-sweep',
+    { method: 'POST' },
+  );
+  return data;
 }
 
 export async function fetchSmsOutbox(): Promise<SimulatedSmsItem[]> {
-  try {
-    const { data } = await apiRequest<{ messages: SimulatedSmsItem[] }>(
-      '/developers/sms-outbox',
-    );
-    return data.messages;
-  } catch {
-    return [];
-  }
+  const { data } = await apiRequest<{ messages: SimulatedSmsItem[] }>(
+    '/developers/sms-outbox',
+  );
+  return data.messages;
 }
 
 export async function simulateUssdSession(payload: {

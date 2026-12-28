@@ -1,0 +1,1362 @@
+/* Unified SAFAR minimal animated minibus, trees, day/night & moving-road login styles */
+.sf-login-shell {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: #ffffff;
+  font-family: "Inter", "Noto Sans Ethiopic", system-ui, -apple-system, sans-serif;
+  background-color: var(--safar-teal-dark, #0a463f);
+  transition: color 1.2s ease;
+}
+
+/* Smooth cross-fading sky backgrounds for Night & Day (harmonized with Safar teal!) */
+.sf-sky-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity 2.2s ease-in-out;
+}
+
+.sf-sky-night {
+  background:
+    radial-gradient(60% 70% at 94% 6%, rgba(204, 245, 232, 0.42) 0%, rgba(20, 125, 112, 0.24) 38%, transparent 72%),
+    radial-gradient(48% 48% at 22% 52%, rgba(20, 125, 112, 0.28) 0%, transparent 70%),
+    linear-gradient(172deg, #031513 0%, #052622 30%, var(--safar-teal-dark, #0a463f) 66%, var(--safar-teal, #0f5c53) 100%);
+  opacity: 1;
+}
+
+.sf-sky-day {
+  background:
+    radial-gradient(56% 52% at 18% 18%, rgba(255, 250, 224, 0.72) 0%, rgba(230, 247, 242, 0.45) 36%, transparent 72%),
+    radial-gradient(60% 68% at 92% 8%, rgba(255, 255, 255, 0.55) 0%, rgba(204, 245, 232, 0.38) 42%, transparent 74%),
+    linear-gradient(175deg, #dff5ee 0%, var(--safar-teal-soft, #e6f7f2) 26%, var(--safar-teal-tint, #ccf5e8) 54%, #6ac7b4 82%, var(--safar-teal-hover, #147d70) 100%);
+  opacity: 0;
+}
+
+.sf-login-shell[data-time="day"] .sf-sky-night { opacity: 0; }
+.sf-login-shell[data-time="day"] .sf-sky-day { opacity: 1; }
+.sf-login-shell[data-time="day"] { color: var(--safar-teal-dark, #0a463f); }
+
+/* Celestial bodies: glowing Sun (Day) and Crescent Moon + Stars (Night) */
+.sf-stars {
+  position: absolute;
+  inset: 0 0 38% 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 1.8s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-stars { opacity: 0; }
+
+.sf-star {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--safar-teal-soft, #e6f7f2);
+  box-shadow: 0 0 6px rgba(204, 245, 232, 0.85);
+  animation: sf-twinkle 3.6s ease-in-out infinite;
+}
+
+.sf-moon {
+  position: absolute;
+  left: -8%;
+  top: 52%;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(circle at 36% 36%, #ffffff 0%, var(--safar-teal-soft, #e6f7f2) 55%, var(--safar-teal-tint, #ccf5e8) 100%);
+  box-shadow: 0 0 42px rgba(204, 245, 232, 0.55), 0 0 90px rgba(20, 125, 112, 0.35);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.8);
+}
+
+.sf-moon::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #062723;
+  box-shadow: inset 4px -4px 10px rgba(204, 245, 232, 0.08);
+}
+
+.sf-login-shell[data-time="night"] .sf-moon {
+  animation: sf-celestial-arc 12s linear forwards;
+}
+
+.sf-sun {
+  position: absolute;
+  left: -8%;
+  top: 52%;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(circle at 42% 40%, #fffef2 0%, #fef3c7 52%, rgba(254, 243, 199, 0.35) 100%);
+  box-shadow: 0 0 54px rgba(254, 243, 199, 0.85), 0 0 120px rgba(204, 245, 232, 0.65);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.82);
+}
+
+.sf-login-shell[data-time="day"] .sf-sun {
+  animation: sf-celestial-arc 12s linear forwards;
+}
+
+/* Soft drifting clouds (visible softly in day, faint silhouettes at night) */
+.sf-clouds-track {
+  position: absolute;
+  left: 0;
+  top: 9%;
+  width: 200%;
+  height: 150px;
+  display: flex;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.14;
+  transition: opacity 2s ease;
+  animation: sf-parallax-left 62s linear infinite;
+}
+
+.sf-login-shell[data-time="day"] .sf-clouds-track { opacity: 0.72; }
+
+.sf-clouds-svg {
+  width: 50%;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+/* ── Top-left logo lockup + clean restrained tagline ─────────────── */
+.sf-login-topbar {
+  position: fixed;
+  top: clamp(22px, 3.6vw, 44px);
+  left: clamp(22px, 4.2vw, 60px);
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: min(560px, 48vw);
+  pointer-events: none;
+}
+
+.sf-login-brand-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sf-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: clamp(28px, 6vh, 64px);
+  margin-left: clamp(28px, 5vw, 72px);
+}
+
+.sf-hero-headline {
+  margin: 0;
+  font-size: clamp(1.75rem, 2.95vw, 2.65rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  text-shadow: 0 3px 20px rgba(4, 30, 27, 0.36);
+  transition: color 1.2s ease, text-shadow 1.2s ease;
+}
+
+.sf-hero-headline-accent {
+  color: var(--safar-teal-tint, #ccf5e8);
+  transition: color 1.2s ease;
+}
+
+.sf-hero-sub {
+  margin: 0;
+  font-size: clamp(0.88rem, 1.05vw, 1rem);
+  line-height: 1.48;
+  color: rgba(230, 247, 242, 0.88);
+  max-width: 38ch;
+  text-shadow: 0 2px 14px rgba(4, 30, 27, 0.34);
+  transition: color 1.2s ease, text-shadow 1.2s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-hero-headline {
+  color: var(--safar-teal-dark, #0a463f);
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.55);
+}
+
+.sf-login-shell[data-time="day"] .sf-hero-headline-accent {
+  color: var(--safar-teal, #0f5c53);
+}
+
+.sf-login-shell[data-time="day"] .sf-hero-sub {
+  color: rgba(10, 70, 63, 0.86);
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.45);
+}
+
+.sf-login-brand-name {
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  line-height: 1;
+  text-shadow: 0 2px 14px rgba(5, 38, 34, 0.36);
+  transition: color 1.2s ease, text-shadow 1.2s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-login-brand-name {
+  color: var(--safar-teal-dark, #0a463f);
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.6);
+}
+
+.sf-login-brand-portal {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--safar-teal-tint, #ccf5e8);
+  background: rgba(10, 70, 63, 0.56);
+  border: 1px solid rgba(204, 245, 232, 0.28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background-color 1.2s ease, color 1.2s ease, border-color 1.2s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-login-brand-portal {
+  color: var(--safar-teal-dark, #0a463f);
+  background: rgba(255, 255, 255, 0.68);
+  border-color: rgba(15, 92, 83, 0.24);
+}
+
+/* ── Full-bleed animated landscape scene ─────────────────────────── */
+.sf-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Subtle wind/speed lines rushing right-to-left */
+.sf-speed-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+}
+
+.sf-speed-line {
+  position: absolute;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, rgba(204, 245, 232, 0.44) 55%, transparent 100%);
+  animation: sf-streak-move 2.2s linear infinite;
+}
+
+.sf-login-shell[data-time="day"] .sf-speed-line {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.65) 55%, transparent 100%);
+}
+
+.sf-speed-line.l1 { top: 38%; width: 150px; left: 74%; animation-duration: 1.9s; opacity: 0.42; }
+.sf-speed-line.l2 { top: 52%; width: 210px; left: 68%; animation-duration: 1.4s; animation-delay: -0.7s; opacity: 0.36; }
+.sf-speed-line.l3 { top: 64%; width: 135px; left: 78%; animation-duration: 1.2s; animation-delay: -0.3s; opacity: 0.32; }
+
+/* Rolling Ethiopian Highland hills */
+.sf-hills-track {
+  position: absolute;
+  left: 0;
+  bottom: 24%;
+  width: 200%;
+  height: 240px;
+  display: flex;
+  z-index: 1;
+  opacity: 0.72;
+  filter: brightness(0.92);
+  transition: filter 2.2s ease, opacity 2.2s ease;
+  animation: sf-parallax-left 48s linear infinite;
+}
+
+.sf-login-shell[data-time="day"] .sf-hills-track {
+  opacity: 0.88;
+  filter: brightness(1.42) saturate(1.12);
+}
+
+.sf-hills-svg {
+  width: 50%;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+/* Distant misty skyline peeking over the hills */
+.sf-skyline-track {
+  position: absolute;
+  left: 0;
+  bottom: 24.5%;
+  width: 200%;
+  height: 170px;
+  display: flex;
+  z-index: 1;
+  opacity: 0.24;
+  transition: opacity 2.2s ease, filter 2.2s ease;
+  animation: sf-parallax-left 32s linear infinite;
+}
+
+.sf-login-shell[data-time="day"] .sf-skyline-track {
+  opacity: 0.16;
+  filter: brightness(1.6);
+}
+
+.sf-skyline-svg {
+  width: 50%;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+/* Back & front planted treelines */
+.sf-trees-back-track {
+  position: absolute;
+  left: 0;
+  bottom: 23.5%;
+  width: 200%;
+  height: 220px;
+  display: flex;
+  z-index: 2;
+  opacity: 0.72;
+  transition: filter 2.2s ease, opacity 2.2s ease;
+  animation: sf-parallax-left 18s linear infinite;
+}
+
+.sf-trees-front-track {
+  position: absolute;
+  left: 0;
+  bottom: 22.8%;
+  width: 200%;
+  height: 250px;
+  display: flex;
+  z-index: 3;
+  transition: filter 2.2s ease;
+  animation: sf-parallax-left 7.8s linear infinite;
+}
+
+.sf-login-shell[data-time="day"] .sf-trees-back-track {
+  opacity: 0.9;
+  filter: brightness(1.48) saturate(1.18);
+}
+
+.sf-login-shell[data-time="day"] .sf-trees-front-track {
+  filter: brightness(1.42) saturate(1.22) drop-shadow(0 6px 10px rgba(10, 46, 40, 0.24));
+}
+
+.sf-trees-svg {
+  width: 50%;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+/* Highway street lights (glowing ON at night, sleek OFF poles in day) */
+.sf-poles-track {
+  position: absolute;
+  left: 0;
+  bottom: 23%;
+  width: 200%;
+  height: 270px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  z-index: 3;
+  animation: sf-parallax-left 5.2s linear infinite;
+}
+
+.sf-pole {
+  position: relative;
+  width: 3px;
+  height: 210px;
+  background: linear-gradient(180deg, rgba(204, 245, 232, 0.36) 0%, rgba(10, 70, 63, 0.5) 100%);
+  border-radius: 2px;
+}
+
+.sf-login-shell[data-time="day"] .sf-pole {
+  background: linear-gradient(180deg, rgba(15, 92, 83, 0.65) 0%, rgba(10, 70, 63, 0.85) 100%);
+}
+
+.sf-pole::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -3px;
+  width: 28px;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(204, 245, 232, 0.56);
+}
+
+.sf-login-shell[data-time="day"] .sf-pole::before {
+  background: rgba(10, 70, 63, 0.72);
+}
+
+.sf-pole::after {
+  content: "";
+  position: absolute;
+  top: -22px;
+  left: -8px;
+  width: 72px;
+  height: 220px;
+  clip-path: polygon(36% 8%, 54% 8%, 100% 100%, 0% 100%);
+  background: radial-gradient(circle at 45% 8%, rgba(230, 247, 242, 0.65) 0%, rgba(204, 245, 232, 0.16) 28%, transparent 72%);
+  opacity: 0.95;
+  transition: opacity 1.8s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-pole::after { opacity: 0; }
+
+/* Grounded grassy verge + tree root shadow strip */
+.sf-verge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22.8%;
+  height: 30px;
+  z-index: 3;
+  background: linear-gradient(180deg, #0b4a42 0%, #052622 65%, #031916 100%);
+  box-shadow: inset 0 8px 14px rgba(0, 0, 0, 0.42);
+  transition: background 2s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-verge {
+  background: linear-gradient(180deg, var(--safar-teal-hover, #147d70) 0%, var(--safar-teal, #0f5c53) 68%, var(--safar-teal-dark, #0a463f) 100%);
+  box-shadow: inset 0 8px 14px rgba(4, 34, 30, 0.3);
+}
+
+/* Foreground shrubs hugging the top edge of the asphalt */
+.sf-shrubs-track {
+  position: absolute;
+  left: 0;
+  bottom: 22.4%;
+  width: 200%;
+  height: 44px;
+  display: flex;
+  z-index: 4;
+  transition: filter 2s ease;
+  animation: sf-parallax-left 3.4s linear infinite;
+}
+
+.sf-login-shell[data-time="day"] .sf-shrubs-track {
+  filter: brightness(1.38) saturate(1.18);
+}
+
+.sf-shrubs-svg {
+  width: 50%;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+/* Soft horizon glow lighting the road & trees */
+.sf-horizon-glow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22%;
+  height: 130px;
+  z-index: 2;
+  background: radial-gradient(70% 100% at 36% 100%, rgba(204, 245, 232, 0.24) 0%, rgba(20, 125, 112, 0.14) 45%, transparent 78%);
+  transition: opacity 2s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-horizon-glow { opacity: 0.7; }
+
+/* ── Moving Asphalt Road: ONLY ONE white broken center line! ──────── */
+.sf-road {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  bottom: 0;
+  height: 23.5%;
+  z-index: 4;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    #082f2b 0%,
+    #062320 22%,
+    #041816 70%,
+    #02100e 100%
+  );
+  border-top: 2px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 12px 24px rgba(0, 0, 0, 0.45);
+  transition: background 2s ease, border-color 2s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-road {
+  background: linear-gradient(
+    180deg,
+    #2d4240 0%,
+    #223533 24%,
+    #182927 72%,
+    #12201e 100%
+  );
+  border-top: 2px solid rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 10px 20px rgba(0, 0, 0, 0.28);
+}
+
+/* Subtle solid edge lines framing the road */
+.sf-road-shoulder {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.sf-road-shoulder.top { top: 9%; }
+.sf-road-shoulder.bottom { bottom: 10%; opacity: 0.14; }
+
+/* Single white broken line directly down the middle of the road */
+.sf-road-dashes.lane-center {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 6px;
+  width: calc(100% + 440px);
+  border-radius: 999px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.94) 0px,
+    rgba(255, 255, 255, 0.94) 94px,
+    transparent 94px,
+    transparent 220px
+  );
+  box-shadow: 0 0 12px rgba(204, 245, 232, 0.24);
+  animation: sf-scroll-220 0.58s linear infinite;
+}
+
+.sf-login-shell[data-time="day"] .sf-road-dashes.lane-center {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+
+/* ── Photorealistic Minibus Rig + Layered Realistic Shadows ──────── */
+.sf-bus-rig {
+  position: absolute;
+  left: clamp(20px, 5vw, 96px);
+  bottom: 11.4%;
+  width: clamp(320px, 47vw, 700px);
+  aspect-ratio: 1123 / 500;
+  z-index: 6;
+  transform-origin: center bottom;
+}
+
+/* Multi-layer shadow system: soft chassis AO + crisp individual tire contact patches */
+.sf-shadow-group {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.sf-shadow-chassis {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -4.2%;
+  height: 11%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse 52% 48% at 50% 42%,
+    rgba(0, 0, 0, 0.78) 0%,
+    rgba(0, 0, 0, 0.48) 52%,
+    transparent 82%
+  );
+  filter: blur(8px);
+  animation: sf-shadow-pulse 0.85s ease-in-out infinite;
+  transition: opacity 1.6s ease, transform 1.6s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-shadow-chassis {
+  background: radial-gradient(
+    ellipse 52% 48% at 50% 42%,
+    rgba(0, 0, 0, 0.85) 0%,
+    rgba(0, 0, 0, 0.56) 54%,
+    transparent 84%
+  );
+  transform: translateY(4px) scaleX(1.03);
+}
+
+.sf-shadow-wheel {
+  position: absolute;
+  bottom: -1.6%;
+  width: 15.5%;
+  height: 6.2%;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    rgba(0, 0, 0, 0.98) 0%,
+    rgba(0, 0, 0, 0.72) 48%,
+    transparent 80%
+  );
+  filter: blur(2.5px);
+  animation: sf-tire-shadow 0.85s ease-in-out infinite;
+}
+
+.sf-shadow-wheel.rear { left: 19.902%; }
+.sf-shadow-wheel.front { left: 79.074%; }
+
+/* Night headlight beam cone (fades out cleanly in Day mode) */
+.sf-headlight-beam {
+  position: absolute;
+  left: 96.5%;
+  top: 52%;
+  width: 60%;
+  height: 54%;
+  z-index: 0;
+  clip-path: polygon(0% 18%, 100% 0%, 100% 100%, 0% 42%);
+  background: linear-gradient(90deg, rgba(230, 247, 242, 0.5) 0%, rgba(204, 245, 232, 0.2) 44%, transparent 100%);
+  filter: blur(9px);
+  transform-origin: left center;
+  opacity: 1;
+  transition: opacity 1.8s ease;
+  animation: sf-bus-bounce 0.85s ease-in-out infinite;
+}
+
+.sf-login-shell[data-time="day"] .sf-headlight-beam { opacity: 0; }
+
+/* Rear red taillight glow (rich at night, faint during day) */
+.sf-taillight-glow {
+  position: absolute;
+  left: -3%;
+  top: 47%;
+  width: 7%;
+  height: 24%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(248, 113, 113, 0.52) 0%, transparent 72%);
+  filter: blur(7px);
+  z-index: 0;
+  opacity: 1;
+  transition: opacity 1.8s ease;
+  animation: sf-bus-bounce 0.85s ease-in-out infinite;
+}
+
+.sf-login-shell[data-time="day"] .sf-taillight-glow { opacity: 0.22; }
+
+/* Bouncing body (naturally darker moody lighting at night, crisp bright in day!) */
+.sf-bus-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  animation: sf-bus-bounce 0.85s ease-in-out infinite;
+}
+
+.sf-bus-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: brightness(0.84) contrast(1.04) saturate(0.95) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));
+  transition: filter 2s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-bus-img {
+  filter: brightness(1.01) contrast(1.02) saturate(1.04) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.24));
+}
+
+.sf-bus-logo {
+  position: absolute;
+  left: 32%;
+  top: 50.5%;
+  width: 31%;
+  height: auto;
+  z-index: 2;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.9;
+  filter: brightness(0.84) saturate(0.95);
+  transition: filter 2s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-bus-logo {
+  filter: brightness(1) saturate(1.02);
+}
+
+/* Sub-pixel centered circular wheel rims */
+.sf-wheel {
+  position: absolute;
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: 2;
+  pointer-events: none;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+}
+
+.sf-wheel-rear {
+  left: 19.902%;
+  top: 84.000%;
+  width: 8.824%;
+}
+
+.sf-wheel-front {
+  left: 79.074%;
+  top: 83.900%;
+  width: 8.824%;
+}
+
+.sf-wheel-spin {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transform-origin: 50% 50%;
+  filter: brightness(0.86);
+  transition: filter 2s ease;
+  animation: sf-wheel-rotate 0.42s linear infinite;
+}
+
+.sf-login-shell[data-time="day"] .sf-wheel-spin { filter: brightness(1); }
+
+/* ── Main layout grid holding ONLY the right login card ──────────── */
+.sf-login-grid {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 1440px;
+  min-height: 100vh;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: clamp(72px, 6vw, 96px) clamp(24px, 5vw, 76px) clamp(32px, 4vw, 56px);
+}
+
+/* ── Right floating white login card ─────────────────────────────── */
+.sf-login-card-wrap {
+  width: 100%;
+  max-width: 452px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.sf-login-card {
+  position: relative;
+  width: 100%;
+  background: rgba(6, 39, 35, 0.88);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  color: #f8fafc;
+  border-radius: 28px;
+  padding: 42px 40px 32px;
+  border: 1px solid rgba(204, 245, 232, 0.22);
+  box-shadow:
+    0 34px 86px rgba(2, 18, 16, 0.56),
+    0 8px 24px rgba(10, 70, 63, 0.22);
+  transition: background-color 1.6s ease, border-color 1.6s ease, color 1.2s ease, box-shadow 1.6s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-login-card {
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+  border-color: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 28px 72px rgba(15, 92, 83, 0.22),
+    0 6px 20px rgba(10, 70, 63, 0.12);
+}
+
+.sf-login-lang {
+  position: fixed;
+  top: clamp(22px, 3.6vw, 44px);
+  right: clamp(22px, 4.2vw, 60px);
+  z-index: 16;
+}
+
+.sf-login-card-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.sf-login-logo-img {
+  height: 76px;
+  width: auto;
+  max-width: 100%;
+  display: block;
+}
+
+.sf-login-card-logo-img {
+  height: 56px;
+  width: auto;
+  max-width: 100%;
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .sf-login-logo-img {
+    height: 56px;
+  }
+}
+
+.sf-login-card-title {
+  margin: 0;
+  text-align: center;
+  font-size: 1.82rem;
+  font-weight: 800;
+  letter-spacing: -0.026em;
+  color: #ffffff;
+  line-height: 1.18;
+  transition: color 1.2s ease;
+}
+
+.sf-login-card-subtitle {
+  margin: 8px 0 28px;
+  text-align: center;
+  font-size: 0.92rem;
+  color: rgba(204, 245, 232, 0.8);
+  line-height: 1.45;
+  transition: color 1.2s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-login-card-title { color: #0f172a; }
+.sf-login-shell[data-time="day"] .sf-login-card-subtitle { color: #5b6d6b; }
+
+.sf-login-field {
+  margin-bottom: 14px;
+}
+
+.sf-login-label-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sf-login-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sf-login-input-icon {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #5b6d6b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: color 150ms ease;
+}
+
+.sf-login-input-wrap:focus-within .sf-login-input-icon {
+  color: var(--safar-teal, #0f5c53);
+}
+
+.sf-login-shell .sf-login-input {
+  width: 100%;
+  height: 50px;
+  padding: 0 16px 0 46px;
+  border-radius: 12px;
+  border: 1.5px solid #d5e2df;
+  background: #ffffff;
+  color: #000000;
+  -webkit-text-fill-color: #000000;
+  caret-color: var(--safar-teal, #0f5c53);
+  font-size: 0.94rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.sf-login-shell .sf-login-input:-webkit-autofill,
+.sf-login-shell .sf-login-input:-webkit-autofill:hover,
+.sf-login-shell .sf-login-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #000000;
+  box-shadow: 0 0 0 1000px #ffffff inset;
+}
+
+.sf-login-shell .sf-login-input.has-toggle { padding-right: 46px; }
+.sf-login-shell .sf-login-input::placeholder { color: #64748b; -webkit-text-fill-color: #64748b; }
+
+.sf-login-shell .sf-login-input:focus,
+.sf-login-shell .sf-login-input:focus-visible {
+  border-color: var(--safar-teal, #0f5c53);
+  box-shadow: none;
+  outline: none;
+}
+
+.sf-login-shell .sf-login-input[aria-invalid="true"] {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+.sf-login-shell .sf-login-input:disabled {
+  background: #f1f5f4;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.sf-login-eye {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #5b6d6b;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.sf-login-eye:hover {
+  background: var(--safar-teal-soft, #e6f7f2);
+  color: var(--safar-teal, #0f5c53);
+}
+
+.sf-login-field-error {
+  margin: 6px 2px 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #fca5a5;
+  transition: color 1.2s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-login-field-error {
+  color: #b91c1c;
+}
+
+.sf-login-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 0 22px;
+  font-size: 0.85rem;
+}
+
+.sf-login-remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(230, 247, 242, 0.9);
+  cursor: pointer;
+  font-weight: 500;
+  transition: color 1.2s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-login-remember { color: #334155; }
+
+.sf-login-remember input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--safar-teal, #0f5c53);
+  cursor: pointer;
+}
+
+.sf-login-link-btn {
+  border: 0;
+  background: transparent;
+  color: var(--safar-teal-tint, #ccf5e8);
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 0;
+  transition: color 1.2s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-login-link-btn { color: var(--safar-teal, #0f5c53); }
+
+.sf-login-link-btn:hover {
+  color: var(--safar-teal-hover, #147d70);
+  text-decoration: underline;
+}
+
+.sf-login-hint-box {
+  margin: -8px 0 18px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: var(--safar-teal-soft, #e6f7f2);
+  border: 1px solid var(--safar-teal-tint, #ccf5e8);
+  color: var(--safar-teal-dark, #0a463f);
+  font-size: 0.79rem;
+  line-height: 1.45;
+}
+
+.sf-login-alert {
+  margin: 0 0 16px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: rgba(185, 28, 28, 0.24);
+  border: 1px solid rgba(252, 165, 165, 0.45);
+  color: #fecaca;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  transition: background-color 1.2s ease, border-color 1.2s ease, color 1.2s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-login-alert {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.sf-login-submit {
+  width: 100%;
+  height: 50px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--safar-teal-dark, #0a463f) 0%, var(--safar-teal, #0f5c53) 48%, var(--safar-teal-hover, #147d70) 100%);
+  color: #ffffff;
+  font-size: 0.98rem;
+  font-weight: 700;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 12px 26px rgba(15, 92, 83, 0.3);
+  transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease;
+}
+
+.sf-login-submit:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 16px 34px rgba(15, 92, 83, 0.36);
+}
+
+.sf-login-submit:active:not(:disabled) { transform: translateY(0); }
+.sf-login-submit:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+
+.sf-login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: rgba(204, 245, 232, 0.72);
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: color 1.2s ease;
+}
+
+.sf-login-divider::before,
+.sf-login-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(204, 245, 232, 0.22);
+  transition: background-color 1.2s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-login-divider { color: #7c8d8b; }
+.sf-login-shell[data-time="day"] .sf-login-divider::before,
+.sf-login-shell[data-time="day"] .sf-login-divider::after { background: #e2e8e7; }
+
+.sf-login-google {
+  width: 100%;
+  height: 48px;
+  border-radius: 999px;
+  border: 1.5px solid #d5e2df;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.92rem;
+  font-weight: 600;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.sf-login-google:hover:not(:disabled) {
+  border-color: var(--safar-teal, #0f5c53);
+  background: var(--safar-teal-soft, #e6f7f2);
+}
+
+.sf-login-google:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.sf-login-meta {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(204, 245, 232, 0.2);
+  font-size: 0.77rem;
+  color: rgba(204, 245, 232, 0.82);
+  line-height: 1.55;
+  text-align: center;
+  transition: color 1.2s ease, border-color 1.2s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-login-meta {
+  border-top-color: #ebf1ef;
+  color: #5b6d6b;
+}
+
+.sf-login-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+
+.sf-login-meta code {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.74rem;
+  color: var(--safar-teal-tint, #ccf5e8);
+  background: rgba(20, 125, 112, 0.34);
+  padding: 1px 6px;
+  border-radius: 5px;
+  transition: color 1.2s ease, background-color 1.2s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-login-meta code {
+  color: var(--safar-teal-dark, #0a463f);
+  background: var(--safar-teal-soft, #e6f7f2);
+}
+
+/* External top-right language switcher (adapts smoothly to Day & Night!) */
+.sf-login-lang .lang-pills,
+.sf-login-lang .lang-pill-group,
+.sf-login-lang .lang-switch-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(10, 70, 63, 0.62);
+  border: 1px solid rgba(204, 245, 232, 0.28);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  margin: 0;
+  transition: background-color 1.2s ease, border-color 1.2s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-login-lang .lang-pills,
+.sf-login-shell[data-time="day"] .sf-login-lang .lang-pill-group,
+.sf-login-shell[data-time="day"] .sf-login-lang .lang-switch-card {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(15, 92, 83, 0.2);
+}
+
+.sf-login-lang .lang-pill,
+.sf-login-lang .lang-pill-btn,
+.sf-login-lang .lang-switch-card button {
+  border: 0;
+  background: transparent;
+  color: rgba(230, 247, 242, 0.88);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  min-height: 26px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 1.2s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-login-lang .lang-pill,
+.sf-login-shell[data-time="day"] .sf-login-lang .lang-pill-btn,
+.sf-login-shell[data-time="day"] .sf-login-lang .lang-switch-card button {
+  color: var(--safar-teal-dark, #0a463f);
+}
+
+.sf-login-lang .lang-pill.active,
+.sf-login-lang .lang-pill-btn.active,
+.sf-login-lang .lang-switch-card button[aria-pressed="true"] {
+  background: var(--safar-teal, #0f5c53);
+  color: #ffffff;
+}
+
+.sf-login-shell[data-time="night"] .sf-login-lang .lang-pill.active,
+.sf-login-shell[data-time="night"] .sf-login-lang .lang-pill-btn.active,
+.sf-login-shell[data-time="night"] .sf-login-lang .lang-switch-card button[aria-pressed="true"] {
+  background: var(--safar-teal-tint, #ccf5e8);
+  color: var(--safar-teal-dark, #0a463f);
+}
+
+.sf-login-lang .lang-dd-trigger {
+  background: rgba(10, 70, 63, 0.62);
+  border: 1px solid rgba(204, 245, 232, 0.28);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: background-color 1.2s ease, border-color 1.2s ease, color 1.2s ease;
+}
+
+.sf-login-shell[data-time="day"] .sf-login-lang .lang-dd-trigger {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(15, 92, 83, 0.22);
+  color: var(--safar-teal-dark, #0a463f);
+}
+
+.sf-login-shell[data-time="night"] .sf-login-lang .lang-dd-globe,
+.sf-login-shell[data-time="night"] .sf-login-lang .lang-dd-caret {
+  color: var(--safar-teal-tint, #ccf5e8);
+}
+
+.sf-login-shell[data-time="day"] .sf-login-lang .lang-dd-globe,
+.sf-login-shell[data-time="day"] .sf-login-lang .lang-dd-caret {
+  color: var(--safar-teal, #0f5c53);
+}
+
+/* ── Animations ──────────────────────────────────────────────────── */
+@keyframes sf-scroll-220 {
+  from { transform: translateY(-50%) translateX(0); }
+  to { transform: translateY(-50%) translateX(-220px); }
+}
+
+@keyframes sf-parallax-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes sf-wheel-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes sf-bus-bounce {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  25% { transform: translateY(-2px) rotate(-0.14deg); }
+  50% { transform: translateY(-0.5px) rotate(0.06deg); }
+  75% { transform: translateY(-2.4px) rotate(-0.1deg); }
+}
+
+@keyframes sf-shadow-pulse {
+  0%, 100% { transform: scaleX(1) scaleY(1); opacity: 0.92; }
+  25% { transform: scaleX(0.985) scaleY(0.9); opacity: 0.82; }
+  75% { transform: scaleX(0.98) scaleY(0.88); opacity: 0.78; }
+}
+
+@keyframes sf-tire-shadow {
+  0%, 100% { transform: translateX(-50%) scaleX(1); opacity: 0.98; }
+  50% { transform: translateX(-50%) scaleX(0.94); opacity: 0.88; }
+}
+
+@keyframes sf-streak-move {
+  from { transform: translateX(28vw); opacity: 0; }
+  15% { opacity: 0.45; }
+  85% { opacity: 0.38; }
+  to { transform: translateX(-85vw); opacity: 0; }
+}
+
+@keyframes sf-celestial-arc {
+  0%   { left: 2%;  top: 54%; opacity: 0; transform: translate(-50%, -50%) scale(0.76); }
+  10%  { left: 10%; top: 36%; opacity: 1; transform: translate(-50%, -50%) scale(0.88); }
+  22%  { left: 21%; top: 22%; opacity: 1; transform: translate(-50%, -50%) scale(0.96); }
+  36%  { left: 34%; top: 13%; opacity: 1; transform: translate(-50%, -50%) scale(1.02); }
+  50%  { left: 48%; top: 10%; opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+  64%  { left: 62%; top: 13%; opacity: 1; transform: translate(-50%, -50%) scale(1.02); }
+  78%  { left: 75%; top: 22%; opacity: 1; transform: translate(-50%, -50%) scale(0.96); }
+  90%  { left: 86%; top: 36%; opacity: 1; transform: translate(-50%, -50%) scale(0.88); }
+  100% { left: 96%; top: 54%; opacity: 0; transform: translate(-50%, -50%) scale(0.76); }
+}
+
+@keyframes sf-twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-road-dashes,
+  .sf-hills-track,
+  .sf-skyline-track,
+  .sf-trees-back-track,
+  .sf-trees-front-track,
+  .sf-shrubs-track,
+  .sf-poles-track,
+  .sf-clouds-track,
+  .sf-sun,
+  .sf-moon,
+  .sf-star,
+  .sf-speed-line,
+  .sf-wheel-spin,
+  .sf-bus-body,
+  .sf-shadow-chassis,
+  .sf-shadow-wheel,
+  .sf-headlight-beam,
+  .sf-taillight-glow {
+    animation: none;
+  }
+}
+
+/* ── Responsive ──────────────────────────────────────────────────── */
+@media (max-width: 980px) {
+  .sf-login-lang {
+    top: 18px;
+    right: 16px;
+  }
+
+  .sf-login-topbar {
+    position: relative;
+    top: auto;
+    left: auto;
+    max-width: 100%;
+    align-items: center;
+    text-align: center;
+    padding: 28px 20px 0;
+  }
+
+  .sf-login-brand-row { justify-content: center; }
+  .sf-hero-copy {
+    align-items: center;
+    margin-top: 4px;
+    margin-left: 0;
+  }
+
+  .sf-login-grid {
+    min-height: auto;
+    justify-content: center;
+    padding: 24px 20px 270px;
+  }
+
+  .sf-login-card-wrap { justify-content: center; }
+
+  .sf-bus-rig {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 9.5%;
+    width: min(88vw, 440px);
+  }
+
+  .sf-road { height: 21%; }
+  .sf-verge { bottom: 20.5%; }
+  .sf-shrubs-track { bottom: 20%; }
+  .sf-trees-front-track { bottom: 20.5%; height: 190px; }
+  .sf-trees-back-track { bottom: 21%; height: 170px; }
+  .sf-hills-track,
+  .sf-skyline-track,
+  .sf-poles-track { bottom: 21%; }
+}
+
+@media (max-width: 480px) {
+  .sf-login-topbar { padding: 20px 16px 0; }
+  .sf-login-grid { padding: 20px 14px 220px; }
+  .sf-login-card { border-radius: 22px; padding: 50px 20px 26px; }
+}

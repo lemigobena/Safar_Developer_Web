@@ -73,6 +73,36 @@ export async function fetchDeveloperProfile(): Promise<DeveloperAuthSession | nu
   }
 }
 
+export async function changeSystemAdminPassword(payload: {
+  currentPassword: string;
+  newPassword: string;
+}): Promise<{ changed: boolean }> {
+  const { data } = await apiRequest<{ changed: boolean }>(
+    '/developers/profile/change-password',
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    },
+  );
+  return data;
+}
+
+export async function deleteSystemAdminAccount(password: string): Promise<{
+  deleted: boolean;
+  deactivated: boolean;
+  message: string;
+}> {
+  const { data } = await apiRequest<{
+    deleted: boolean;
+    deactivated: boolean;
+    message: string;
+  }>('/developers/profile', {
+    method: 'DELETE',
+    body: JSON.stringify({ password }),
+  });
+  return data;
+}
+
 export async function logoutDeveloper(): Promise<void> {
   const token = getStoredToken();
   if (token) {

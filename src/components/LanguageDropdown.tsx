@@ -19,12 +19,14 @@ interface LanguageDropdownProps {
   value: Language;
   onChange: (lang: Language) => void;
   variant?: 'topbar' | 'standalone';
+  colorMode?: 'day' | 'night';
 }
 
 export function LanguageDropdown({
   value,
   onChange,
   variant = 'topbar',
+  colorMode,
 }: LanguageDropdownProps) {
   const [open, setOpen] = useState(false);
   const [menuStyle, setMenuStyle] = useState<CSSProperties | null>(null);
@@ -162,6 +164,7 @@ export function LanguageDropdown({
           <div
             ref={menuRef}
             className="lang-dd-menu"
+            data-time={colorMode}
             role="listbox"
             aria-label="Language"
             style={menuStyle}
